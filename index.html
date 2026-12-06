@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frost Tap Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #0b1e38;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tactile game button styles */
+    .btn-primary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 6px 0 #0369a1, 0 12px 24px rgba(2, 132, 199, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0369a1, 0 6px 12px rgba(2, 132, 199, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-bonus {
+      background: linear-gradient(180deg, #e01537 0%, #C8102E 100%);
+      box-shadow: 0 6px 0 #7a081b, 0 12px 24px rgba(200, 16, 46, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-bonus:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7a081b, 0 6px 12px rgba(200, 16, 46, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-glass {
+      background: rgba(15, 35, 66, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      box-shadow: 0 8px 24px rgba(4, 14, 30, 0.4);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .animate-pulse-slow {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden text-white">
+
+  <!-- Full-Viewport Interactive Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD Overlay (Visible during Gameplay) -->
+  <div id="hudOverlay" class="hidden absolute top-0 left-0 right-0 z-10 pointer-events-none px-4 pt-4 sm:px-8 sm:pt-6 flex items-start justify-between gap-3">
+    <!-- Score & Target Pill -->
+    <div class="flex flex-col gap-2">
+      <div class="btn-glass rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></div>
+        <div>
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sky-200/80">Score / Target</div>
+          <div class="text-xl sm:text-3xl font-black tracking-tight text-white">
+            <span id="hudScore">0</span>
+            <span class="text-sky-300/80 font-extrabold text-base sm:text-xl">/ <span id="hudTarget">100</span></span>
+          </div>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-40 sm:w-56 h-2.5 rounded-full bg-slate-950/60 border border-sky-200/20 overflow-hidden p-0.5">
+        <div id="hudProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Center Attempt Badge -->
+    <div class="hidden sm:flex btn-glass rounded-full px-4 py-1.5 items-center gap-2 text-xs font-bold tracking-wider uppercase text-sky-100">
+      <span>Attempt</span>
+      <span id="hudAttempt" class="px-2 py-0.5 rounded-full bg-sky-500/30 text-sky-200 border border-sky-300/30">1 / 2</span>
+    </div>
+
+    <!-- Timer & Bonus Legend -->
+    <div class="flex flex-col items-end gap-2">
+      <div id="timerBox" class="btn-glass rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 text-right transition-colors">
+        <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sky-200/80">Time Left</div>
+        <div id="hudTimer" class="text-xl sm:text-3xl font-black tabular-nums tracking-tight text-white">0:30</div>
+      </div>
+      <div class="btn-glass rounded-full px-3 py-1 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-white border-[#C8102E]/60">
+        <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-[#C8102E] text-white text-[10px] font-black shadow-sm">M</span>
+        <span>BONUS: +<span id="hudBonusPts">10</span> PTS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 1: Start Screen -->
+  <div id="startScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-950/35 backdrop-blur-[3px]">
+    <div class="btn-glass w-full max-w-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-sky-200/30">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200 text-xs font-bold uppercase tracking-widest mb-4">
+        <span>30-Second Interactive Challenge</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight uppercase leading-none text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-sky-300 drop-shadow">
+        Frost Tap<br/>Challenge
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-base text-sky-100/90 font-medium">
+        Tap the falling ice shards as fast as you can to collect points before time runs out!
+      </p>
+
+      <!-- Rules & Point Legend Cards -->
+      <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
+        <div class="rounded-2xl bg-slate-900/55 border border-sky-300/20 p-3">
+          <div class="text-xs font-bold uppercase text-sky-300/80">Target</div>
+          <div id="startTargetVal" class="text-xl sm:text-2xl font-black text-white mt-0.5">100</div>
+          <div class="text-[10px] text-sky-200/70 font-semibold">Points</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/55 border border-sky-300/20 p-3">
+          <div class="text-xs font-bold uppercase text-cyan-300">Ice Shard</div>
+          <div class="text-xl sm:text-2xl font-black text-cyan-200 mt-0.5">+<span id="startIceVal">5</span></div>
+          <div class="text-[10px] text-sky-200/70 font-semibold">Standard</div>
+        </div>
+        <div class="rounded-2xl bg-[#C8102E]/25 border border-[#C8102E]/60 p-3">
+          <div class="text-xs font-bold uppercase text-white">M Bonus</div>
+          <div class="text-xl sm:text-2xl font-black text-white mt-0.5">+<span id="startBonusVal">10</span></div>
+          <div id="startBonusModeTag" class="text-[10px] text-rose-200 font-semibold">Surprise Inside</div>
+        </div>
+      </div>
+
+      <div class="mt-4 text-xs font-semibold text-sky-200/80">
+        Attempts Remaining: <span id="startAttemptsBadge" class="text-white font-extrabold">2 of 2</span>
+      </div>
+
+      <button id="startBtn" class="btn-primary animate-pulse-slow w-full mt-6 py-4 px-6 rounded-2xl text-xl sm:text-2xl font-black uppercase tracking-wider text-white cursor-pointer">
+        START
+      </button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Result Screen (Win / Try Again / Final) -->
+  <div id="resultScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-950/55 backdrop-blur-md">
+    <div class="btn-glass w-full max-w-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-sky-200/30">
+      <div id="resultBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest mb-3">
+        Round Complete
+      </div>
+
+      <h2 id="resultTitle" class="text-4xl sm:text-5xl font-black uppercase tracking-tight text-white">
+        YOU WIN!
+      </h2>
+
+      <p id="resultSubtitle" class="mt-2 text-sm sm:text-base text-sky-100/90 font-medium">
+        Congratulations! You reached the target score and won a gift.
+      </p>
+
+      <!-- Score Summary Box -->
+      <div class="mt-6 rounded-2xl bg-slate-900/65 border border-sky-300/25 p-5">
+        <div class="text-xs font-bold uppercase tracking-widest text-sky-300/80">Final Score</div>
+        <div class="mt-1 flex items-baseline justify-center gap-2">
+          <span id="resultScore" class="text-5xl sm:text-6xl font-black text-white">115</span>
+          <span class="text-lg sm:text-xl font-extrabold text-sky-300/80">/ <span id="resultTarget">100</span></span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-sky-200/15 flex justify-around text-xs font-semibold text-sky-200/85">
+          <div>Ice Tapped: <span id="statIceCount" class="font-extrabold text-white">0</span></div>
+          <div>M Bonus Tapped: <span id="statBonusCount" class="font-extrabold text-amber-300">0</span></div>
+        </div>
+      </div>
+
+      <!-- Primary Action Button (Try Again on Attempt 1 Loss, or Supervisor Next Player on Completion) -->
+      <div class="mt-6 flex flex-col gap-3">
+        <button id="tryAgainBtn" class="btn-bonus w-full py-4 px-6 rounded-2xl text-xl font-black uppercase tracking-wider text-white cursor-pointer">
+          TRY AGAIN (1 LEFT)
+        </button>
+
+        <button id="nextPlayerBtn" class="hidden btn-primary w-full py-4 px-6 rounded-2xl text-lg sm:text-xl font-black uppercase tracking-wider text-white cursor-pointer">
+          NEW PLAYER / RESET
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discreet Supervisor Control Trigger (Bottom-Left Corner) & Sound Toggle (Bottom-Right) -->
+  <div class="absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
+    <button id="supervisorToggleBtn" class="pointer-events-auto px-3 py-1.5 rounded-xl bg-slate-950/45 hover:bg-slate-900/70 border border-sky-200/15 text-[11px] font-semibold text-sky-200/70 hover:text-white transition cursor-pointer">
+      Supervisor
+    </button>
+    <button id="soundToggleBtn" class="pointer-events-auto px-3 py-1.5 rounded-xl bg-slate-950/45 hover:bg-slate-900/70 border border-sky-200/15 text-[11px] font-semibold text-sky-200/80 hover:text-white transition cursor-pointer">
+      Sound: ON
+    </button>
+  </div>
+
+  <!-- Supervisor Settings & Session Control Modal -->
+  <div id="supervisorModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+    <div class="btn-glass w-full max-w-sm rounded-3xl p-6 border border-sky-200/30 text-white shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black uppercase tracking-wide text-sky-200">Supervisor Controls</h3>
+        <button id="closeSupervisorBtn" class="w-8 h-8 rounded-full bg-slate-800/80 text-sky-200 font-bold hover:bg-slate-700 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
+          <span class="font-semibold text-sky-100">Target Score</span>
+          <input id="cfgTarget" type="number" min="10" max="1000" step="5" value="100" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
+        </div>
+        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
+          <span class="font-semibold text-sky-100">Ice Shard Points</span>
+          <input id="cfgIcePts" type="number" min="1" max="100" value="5" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
+        </div>
+        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
+          <span class="font-semibold text-sky-100">"M" Bonus Points</span>
+          <input id="cfgBonusPts" type="number" min="2" max="200" value="10" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
+        </div>
+        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
+          <span class="font-semibold text-sky-100">Round Duration (sec)</span>
+          <input id="cfgDuration" type="number" min="5" max="120" value="30" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
+        </div>
+        <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
+          <span class="font-semibold text-sky-100">Bonus Shard Style</span>
+          <select id="cfgBonusVisibility" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-sky-300/30 font-bold text-white text-xs">
+            <option value="surprise">Surprise (Hidden in Ice)</option>
+            <option value="visible">Visible Red Shard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2.5">
+        <button id="saveAndResetSessionBtn" class="btn-primary w-full py-3 rounded-xl font-extrabold uppercase tracking-wider text-sm text-white cursor-pointer">
+          Apply & Reset Player (2 Tries)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Frost Tap Challenge - Interactive HTML5 Canvas Game
+     * Features:
+     * - Responsive full-viewport canvas with DPR scaling & winter mountain backdrop
+     * - Randomly sized blue Ice Shards & fiery red "M" Bonus Shards
+     * - 60 FPS delta-time falling physics, gentle horizontal sway, rotation, and parallax depth
+     * - Multi-touch / pointer hit detection with generous touch forgiveness
+     * - Crystalline shatter burst particles, flash rings, and floating +5 / +10 score popups
+     * - Web Audio API synthesized crystalline tap & bonus chime sound effects
+     * - Full 30-second countdown, 2-attempt player lifecycle, and Supervisor override panel
+     */
+
+    // =========================================================================
+    // 2. DOM ELEMENT REFERENCES
+    // =========================================================================
+    const BRAND_COLORS = {
+      white: '#FFFFFF',
+      black: '#000000',
+      marlboroRed: '#C8102E'
+    };
+
+    const config = {
+      targetScore: 100,
+      icePoints: 5,
+      bonusPoints: 10,
+      duration: 30,
+      maxAttempts: 2,
+      bonusSpawnChance: 0.22,
+      bonusVisibility: 'surprise'
+    };
+
+    const state = {
+      screen: 'START',
+      attempt: 1,
+      score: 0,
+      timeLeft: config.duration,
+      iceTapped: 0,
+      bonusTapped: 0,
+      spawnTimer: 0,
+      nextSpawnInterval: 0.35,
+      elapsedTime: 0,
+      screenShake: 0,
+      soundEnabled: true
+    };
+
+    const spriteCache = {
+      iceVariants: [],
+      bonusShard: null,
+      emblemM: null
+    };
+
+    let ambientSnow = [];
+    let shards = [];
+    let particles = [];
+    let floatingTexts = [];
+    let revealedEmblems = [];
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const hudOverlay = document.getElementById('hudOverlay');
+    const hudScore = document.getElementById('hudScore');
+    const hudTarget = document.getElementById('hudTarget');
+    const hudProgressBar = document.getElementById('hudProgressBar');
+    const hudAttempt = document.getElementById('hudAttempt');
+    const hudTimer = document.getElementById('hudTimer');
+    const hudBonusPts = document.getElementById('hudBonusPts');
+    const timerBox = document.getElementById('timerBox');
+
+    const startScreen = document.getElementById('startScreen');
+    const startTargetVal = document.getElementById('startTargetVal');
+    const startIceVal = document.getElementById('startIceVal');
+    const startBonusVal = document.getElementById('startBonusVal');
+    const startAttemptsBadge = document.getElementById('startAttemptsBadge');
+    const startBtn = document.getElementById('startBtn');
+
+    const resultScreen = document.getElementById('resultScreen');
+    const resultBadge = document.getElementById('resultBadge');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSubtitle = document.getElementById('resultSubtitle');
+    const resultScore = document.getElementById('resultScore');
+    const resultTarget = document.getElementById('resultTarget');
+    const statIceCount = document.getElementById('statIceCount');
+    const statBonusCount = document.getElementById('statBonusCount');
+    const tryAgainBtn = document.getElementById('tryAgainBtn');
+    const nextPlayerBtn = document.getElementById('nextPlayerBtn');
+
+    const supervisorToggleBtn = document.getElementById('supervisorToggleBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const supervisorModal = document.getElementById('supervisorModal');
+    const closeSupervisorBtn = document.getElementById('closeSupervisorBtn');
+    const saveAndResetSessionBtn = document.getElementById('saveAndResetSessionBtn');
+
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
+    let audioCtx = null;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+      canvas.width = Math.floor(viewWidth * dpr);
+      canvas.height = Math.floor(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initAmbientSnow();
+    });
+
+    // =========================================================================
+    // 3. WEB AUDIO SOUND EFFECTS
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTapSound(isBonus) {
+      if (!state.soundEnabled) return;
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+
+        if (isBonus) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(780 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(1240, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playRoundEndSound(isWin) {
+      if (!state.soundEnabled) return;
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      try {
+        const notes = isWin ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 293.66];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const start = ac.currentTime + idx * 0.11;
+          osc.type = isWin ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    // =========================================================================
+    // 4. OFF-SCREEN PROCEDURAL CRYSTAL & HACKNEY-STYLE "M" SPRITE GENERATOR
+    // =========================================================================
+    function drawDistressedVectorM(c, scale = 1) {
+      // Bold, rugged distressed brush/vector "M" inspired by Hackney Vector style
+      c.save();
+      c.scale(scale, scale);
+      c.fillStyle = BRAND_COLORS.white;
+      c.beginPath();
+      // Left leg with rough brush notch
+      c.moveTo(-23, 21);
+      c.lineTo(-24, -19);
+      c.lineTo(-20, -22);
+      c.lineTo(-10, -21);
+      c.lineTo(0, -5);
+      // Right peak & leg with organic vector edges
+      c.lineTo(10, -22);
+      c.lineTo(21, -21);
+      c.lineTo(24, -17);
+      c.lineTo(22, 21);
+      c.lineTo(12, 22);
+      c.lineTo(12, -2);
+      c.lineTo(0, 14);
+      c.lineTo(-12, -2);
+      c.lineTo(-12, 22);
+      c.closePath();
+      c.fill();
+
+      // Subtle dry-brush distress slashes for authentic Hackney Vector texture
+      c.globalCompositeOperation = 'destination-out';
+      c.fillStyle = 'rgba(0,0,0,0.85)';
+      c.beginPath();
+      c.moveTo(-19, -8);
+      c.lineTo(-14, -11);
+      c.lineTo(-17, -2);
+      c.closePath();
+      c.fill();
+
+      c.beginPath();
+      c.moveTo(16, 4);
+      c.lineTo(21, 1);
+      c.lineTo(18, 10);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    function buildShardSprites() {
+      // Create 3 distinct faceted crystal silhouettes for cold translucent ice shards
+      const polygonVariants = [
+        [
+          { x: 0, y: -56 },
+          { x: 36, y: -24 },
+          { x: 42, y: 20 },
+          { x: 8, y: 56 },
+          { x: -34, y: 30 },
+          { x: -40, y: -18 }
+        ],
+        [
+          { x: -6, y: -58 },
+          { x: 38, y: -30 },
+          { x: 32, y: 26 },
+          { x: -4, y: 54 },
+          { x: -42, y: 18 },
+          { x: -34, y: -32 }
+        ],
+        [
+          { x: 4, y: -55 },
+          { x: 44, y: -14 },
+          { x: 28, y: 38 },
+          { x: -12, y: 55 },
+          { x: -42, y: 12 },
+          { x: -28, y: -36 }
+        ]
+      ];
+
+      spriteCache.iceVariants = polygonVariants.map((pts) => {
+        const size = 160;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const c = off.getContext('2d');
+        c.translate(size / 2, size / 2);
+
+        // Outer soft frost glow
+        c.save();
+        c.shadowColor = 'rgba(56, 189, 248, 0.85)';
+        c.shadowBlur = 18;
+        c.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+        c.closePath();
+
+        const baseGrad = c.createLinearGradient(-40, -55, 40, 55);
+        baseGrad.addColorStop(0, '#e0f2fe');
+        baseGrad.addColorStop(0.45, '#38bdf8');
+        baseGrad.addColorStop(1, '#0284c7');
+        c.fillStyle = baseGrad;
+        c.fill();
+        c.restore();
+
+        // Inner crystal facets (triangles connecting vertices to an off-center core)
+        const core = { x: -6, y: -8 };
+        pts.forEach((p1, idx) => {
+          const p2 = pts[(idx + 1) % pts.length];
+          c.beginPath();
+          c.moveTo(core.x, core.y);
+          c.lineTo(p1.x, p1.y);
+          c.lineTo(p2.x, p2.y);
+          c.closePath();
+
+          const alpha = idx % 2 === 0 ? 0.34 : 0.14;
+          c.fillStyle = idx < 2 ? `rgba(255, 255, 255, ${alpha + 0.18})` : `rgba(186, 230, 253, ${alpha})`;
+          c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          c.lineWidth = 1.2;
+          c.stroke();
+        });
+
+        // Crisp outer rim highlight
+        c.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+        c.closePath();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        c.lineWidth = 2.2;
+        c.stroke();
+
+        return off;
+      });
+
+      // Build Marlboro Red (#C8102E) "M" Bonus Shard Sprite
+      const bSize = 180;
+      const bOff = document.createElement('canvas');
+      bOff.width = bSize;
+      bOff.height = bSize;
+      const bc = bOff.getContext('2d');
+      bc.translate(bSize / 2, bSize / 2);
+
+      const bonusPts = [
+        { x: 0, y: -58 },
+        { x: 42, y: -26 },
+        { x: 44, y: 24 },
+        { x: 0, y: 58 },
+        { x: -44, y: 24 },
+        { x: -42, y: -26 }
+      ];
+
+      // Marlboro Red (#C8102E) aura & crystal body
+      bc.save();
+      bc.shadowColor = 'rgba(200, 16, 46, 0.95)';
+      bc.shadowBlur = 22;
+      bc.beginPath();
+      bonusPts.forEach((p, idx) => (idx === 0 ? bc.moveTo(p.x, p.y) : bc.lineTo(p.x, p.y)));
+      bc.closePath();
+
+      const redGrad = bc.createLinearGradient(-42, -55, 42, 55);
+      redGrad.addColorStop(0, '#ef2343');
+      redGrad.addColorStop(0.45, BRAND_COLORS.marlboroRed);
+      redGrad.addColorStop(1, '#85091d');
+      bc.fillStyle = redGrad;
+      bc.fill();
+      bc.restore();
+
+      // Faceted ruby planes
+      const bCore = { x: 0, y: -6 };
+      bonusPts.forEach((p1, idx) => {
+        const p2 = bonusPts[(idx + 1) % bonusPts.length];
+        bc.beginPath();
+        bc.moveTo(bCore.x, bCore.y);
+        bc.lineTo(p1.x, p1.y);
+        bc.lineTo(p2.x, p2.y);
+        bc.closePath();
+        bc.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.22)';
+        bc.fill();
+        bc.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        bc.lineWidth = 1.2;
+        bc.stroke();
+      });
+
+      // Crisp White rim border (adhering strictly to White / Black / Marlboro Red palette)
+      bc.beginPath();
+      bonusPts.forEach((p, idx) => (idx === 0 ? bc.moveTo(p.x, p.y) : bc.lineTo(p.x, p.y)));
+      bc.closePath();
+      bc.strokeStyle = BRAND_COLORS.white;
+      bc.lineWidth = 2.8;
+      bc.stroke();
+
+      // Draw distressed vector "M" emblem
+      bc.save();
+      bc.shadowColor = 'rgba(0, 0, 0, 0.6)';
+      bc.shadowBlur = 6;
+      drawDistressedVectorM(bc, 1.0);
+      bc.restore();
+
+      spriteCache.bonusShard = bOff;
+
+      // Also cache standalone Marlboro Red badge + "M" emblem for the Surprise-Inside reveal burst
+      const eSize = 140;
+      const eOff = document.createElement('canvas');
+      eOff.width = eSize;
+      eOff.height = eSize;
+      const ec = eOff.getContext('2d');
+      ec.translate(eSize / 2, eSize / 2);
+
+      ec.save();
+      ec.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ec.shadowBlur = 14;
+      ec.fillStyle = BRAND_COLORS.marlboroRed;
+      ec.strokeStyle = BRAND_COLORS.white;
+      ec.lineWidth = 3.5;
+      ec.beginPath();
+      ec.moveTo(0, -42);
+      ec.lineTo(38, -16);
+      ec.lineTo(38, 22);
+      ec.lineTo(0, 44);
+      ec.lineTo(-38, 22);
+      ec.lineTo(-38, -16);
+      ec.closePath();
+      ec.fill();
+      ec.stroke();
+      ec.restore();
+
+      drawDistressedVectorM(ec, 0.92);
+      spriteCache.emblemM = eOff;
+    }
+
+    // =========================================================================
+    // 5. BACKGROUND RENDERING (ALPINE WINTER SCENE & FROZEN LAKE)
+    // =========================================================================
+    function initAmbientSnow() {
+      ambientSnow = [];
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        ambientSnow.push({
+          x: Math.random() * viewWidth,
+          y: Math.random() * viewHeight,
+          r: 1 + Math.random() * 2.4,
+          speedY: 16 + Math.random() * 34,
+          drift: Math.random() * Math.PI * 2,
+          alpha: 0.2 + Math.random() * 0.55
+        });
+      }
+    }
+
+    function drawWinterBackdrop(dt) {
+      // Deep Arctic Twilight Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewHeight);
+      skyGrad.addColorStop(0, '#0f284e');
+      skyGrad.addColorStop(0.45, '#1d4b82');
+      skyGrad.addColorStop(0.82, '#3b76b5');
+      skyGrad.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      // Subtle Aurora Glow Band
+      const auroraGrad = ctx.createRadialGradient(
+        viewWidth * 0.5,
+        viewHeight * 0.25,
+        20,
+        viewWidth * 0.5,
+        viewHeight * 0.25,
+        Math.max(viewWidth, viewHeight) * 0.65
+      );
+      auroraGrad.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
+      auroraGrad.addColorStop(1, 'rgba(15, 40, 78, 0)');
+      ctx.fillStyle = auroraGrad;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      const horizonY = viewHeight * 0.84;
+
+      // Far Mountain Range
+      ctx.fillStyle = '#1b3b69';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(0, horizonY - viewHeight * 0.24);
+      ctx.lineTo(viewWidth * 0.18, horizonY - viewHeight * 0.36);
+      ctx.lineTo(viewWidth * 0.38, horizonY - viewHeight * 0.21);
+      ctx.lineTo(viewWidth * 0.62, horizonY - viewHeight * 0.41);
+      ctx.lineTo(viewWidth * 0.84, horizonY - viewHeight * 0.25);
+      ctx.lineTo(viewWidth, horizonY - viewHeight * 0.34);
+      ctx.lineTo(viewWidth, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Near Mountain Range with Snow Highlights
+      ctx.fillStyle = '#254e85';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(0, horizonY - viewHeight * 0.14);
+      ctx.lineTo(viewWidth * 0.14, horizonY - viewHeight * 0.28);
+      ctx.lineTo(viewWidth * 0.32, horizonY - viewHeight * 0.12);
+      ctx.lineTo(viewWidth * 0.52, horizonY - viewHeight * 0.31);
+      ctx.lineTo(viewWidth * 0.74, horizonY - viewHeight * 0.15);
+      ctx.lineTo(viewWidth * 0.91, horizonY - viewHeight * 0.27);
+      ctx.lineTo(viewWidth, horizonY - viewHeight * 0.16);
+      ctx.lineTo(viewWidth, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow ridge highlights on peaks
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.26)';
+      ctx.beginPath();
+      ctx.moveTo(viewWidth * 0.52, horizonY - viewHeight * 0.31);
+      ctx.lineTo(viewWidth * 0.59, horizonY - viewHeight * 0.22);
+      ctx.lineTo(viewWidth * 0.51, horizonY - viewHeight * 0.20);
+      ctx.lineTo(viewWidth * 0.46, horizonY - viewHeight * 0.24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Frozen Ice Shelf / Foreground Ground
+      const iceGroundGrad = ctx.createLinearGradient(0, horizonY, 0, viewHeight);
+      iceGroundGrad.addColorStop(0, '#bae6fd');
+      iceGroundGrad.addColorStop(0.28, '#7dd3fc');
+      iceGroundGrad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = iceGroundGrad;
+      ctx.fillRect(0, horizonY, viewWidth, viewHeight - horizonY);
+
+      // Ice Shelf Rim Line
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(0, horizonY - 2, viewWidth, 4);
+
+      // Ambient drifting snow specks
+      for (let i = 0; i < ambientSnow.length; i++) {
+        const s = ambientSnow[i];
+        s.y += s.speedY * dt;
+        s.x += Math.sin(state.elapsedTime * 1.4 + s.drift) * 14 * dt;
+        if (s.y > viewHeight) {
+          s.y = -5;
+          s.x = Math.random() * viewWidth;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 6. SHARD SPAWNING, RANDOM SIZING & ANIMATION LOGIC
+    // =========================================================================
+    function spawnShard() {
+      const isBonus = Math.random() < config.bonusSpawnChance;
+
+      // Randomize scale so both ice and M shapes vary naturally in size
+      // Responsive base scale adapts to mobile vs. large touch monitors
+      const baseResponsive = Math.min(Math.max(viewWidth / 850, 0.78), 1.35);
+      const randomSizeFactor = isBonus
+        ? 0.85 + Math.random() * 0.45  // Bonus M shards: 0.85x to 1.30x
+        : 0.72 + Math.random() * 0.65; // Ice shards: 0.72x to 1.37x
+
+      const scale = baseResponsive * randomSizeFactor;
+      const baseRadius = 46 * scale;
+
+      // Keep horizontal spawn inside safe screen margins
+      const margin = Math.max(54, baseRadius + 16);
+      const x = margin + Math.random() * Math.max(40, viewWidth - margin * 2);
+      const y = -baseRadius - 20;
+
+      // Larger shards fall slightly faster for natural parallax depth
+      const baseSpeed = Math.max(150, viewHeight * 0.24);
+      const speedY = baseSpeed * (0.82 + randomSizeFactor * 0.34) * (isBonus ? 1.06 : 1.0);
+
+      shards.push({
+        id: Math.random(),
+        isBonus,
+        variantIndex: Math.floor(Math.random() * spriteCache.iceVariants.length),
+        x,
+        y,
+        scale,
+        radius: baseRadius,
+        speedY,
+        swayAmp: 12 + Math.random() * 22,
+        swayFreq: 1.5 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        rotation: (Math.random() - 0.5) * 0.35,
+        rotSpeed: (Math.random() - 0.5) * 0.65,
+        emberTimer: 0
+      });
+
+      // Sort by scale so larger shards draw in front of smaller ones
+      shards.sort((a, b) => a.scale - b.scale);
+    }
+
+    function createShatterEffect(x, y, scale, isBonus) {
+      const count = isBonus ? 18 : 13;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = (120 + Math.random() * 260) * Math.max(0.8, scale);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          size: (5 + Math.random() * 8) * scale,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 14,
+          life: 1.0,
+          decay: 1.8 + Math.random() * 0.9,
+          isBonus,
+          isRing: false
+        });
+      }
+
+      // Expanding shockwave ring on tap
+      particles.push({
+        x,
+        y,
+        radius: 12 * scale,
+        maxRadius: 72 * scale,
+        life: 1.0,
+        decay: 3.2,
+        isBonus,
+        isRing: true
+      });
+    }
+
+    function createFloatingScore(x, y, points, isBonus) {
+      floatingTexts.push({
+        x,
+        y,
+        text: `+${points}`,
+        isBonus,
+        life: 1.0,
+        decay: 1.25,
+        scale: isBonus ? 1.32 : 1.0
+      });
+
+      // Pop-out Marlboro Red "M" emblem reveal on bonus shard shatter
+      if (isBonus) {
+        revealedEmblems.push({
+          x,
+          y: y - 22,
+          life: 1.0,
+          decay: 1.35,
+          scale: 0.45
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. POINTER / TOUCH HIT DETECTION
+    // =========================================================================
+    function handleCanvasPointerDown(event) {
+      if (state.screen !== 'PLAYING') return;
+      ensureAudioContext();
+
+      const rect = canvas.getBoundingClientRect();
+      const px = event.clientX - rect.left;
+      const py = event.clientY - rect.top;
+
+      // Check top-most shards first (reverse order since larger/later shards draw on top)
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        const dx = px - s.x;
+        const dy = py - s.y;
+        const hitRadius = s.radius * 1.28; // Generous touch forgiveness for fast tapping
+
+        if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+          const pts = s.isBonus ? config.bonusPoints : config.icePoints;
+          state.score += pts;
+
+          if (s.isBonus) {
+            state.bonusTapped += 1;
+            state.screenShake = 7;
+          } else {
+            state.iceTapped += 1;
+          }
+
+          createShatterEffect(s.x, s.y, s.scale, s.isBonus);
+          createFloatingScore(s.x, s.y, pts, s.isBonus);
+          playTapSound(s.isBonus);
+          updateHudUI();
+
+          shards.splice(i, 1);
+          break;
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', handleCanvasPointerDown);
+
+    // =========================================================================
+    // 8. GAME LIFECYCLE & UI UPDATES
+    // =========================================================================
+    function syncConfigLabels() {
+      startTargetVal.textContent = config.targetScore;
+      startIceVal.textContent = config.icePoints;
+      startBonusVal.textContent = config.bonusPoints;
+      hudTarget.textContent = config.targetScore;
+      hudBonusPts.textContent = config.bonusPoints;
+
+      const modeTag = document.getElementById('startBonusModeTag');
+      if (modeTag) {
+        modeTag.textContent = config.bonusVisibility === 'surprise' ? 'Surprise Inside' : 'Red Bonus';
+      }
+
+      const remaining = config.maxAttempts - state.attempt + 1;
+      startAttemptsBadge.textContent = `${remaining} of ${config.maxAttempts}`;
+      hudAttempt.textContent = `${state.attempt} / ${config.maxAttempts}`;
+    }
+
+    function updateHudUI() {
+      hudScore.textContent = state.score;
+      const pct = Math.min(100, Math.round((state.score / config.targetScore) * 100));
+      hudProgressBar.style.width = `${pct}%`;
+
+      const secs = Math.max(0, Math.ceil(state.timeLeft));
+      const mins = Math.floor(secs / 60);
+      const remSecs = secs % 60;
+      hudTimer.textContent = `${mins}:${remSecs < 10 ? '0' : ''}${remSecs}`;
+
+      if (secs <= 5 && state.screen === 'PLAYING') {
+        timerBox.classList.add('border-red-400', 'bg-red-950/65');
+      } else {
+        timerBox.classList.remove('border-red-400', 'bg-red-950/65');
+      }
+    }
+
+    function startRound() {
+      ensureAudioContext();
+      state.screen = 'PLAYING';
+      state.score = 0;
+      state.timeLeft = config.duration;
+      state.iceTapped = 0;
+      state.bonusTapped = 0;
+      state.spawnTimer = 0;
+      state.nextSpawnInterval = 0.25;
+
+      shards = [];
+      particles = [];
+      floatingTexts = [];
+      revealedEmblems = [];
+
+      syncConfigLabels();
+      updateHudUI();
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      hudOverlay.classList.remove('hidden');
+
+      // Spawn an immediate wave of 3 shards so action starts right away
+      for (let i = 0; i < 3; i++) {
+        spawnShard();
+        shards[shards.length - 1].y = -40 - i * 95;
+      }
+    }
+
+    function finishRound() {
+      state.screen = 'RESULT';
+      hudOverlay.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const isWin = state.score >= config.targetScore;
+      const attemptsLeft = config.maxAttempts - state.attempt;
+
+      resultScore.textContent = state.score;
+      resultTarget.textContent = config.targetScore;
+      statIceCount.textContent = state.iceTapped;
+      statBonusCount.textContent = state.bonusTapped;
+
+      playRoundEndSound(isWin);
+
+      if (isWin) {
+        resultBadge.textContent = 'Target Reached!';
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultTitle.textContent = 'YOU WIN!';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-emerald-300 drop-shadow';
+        resultSubtitle.textContent = 'Awesome reflexes! Show this screen to claim your gift.';
+
+        tryAgainBtn.classList.add('hidden');
+        nextPlayerBtn.classList.remove('hidden');
+      } else if (attemptsLeft > 0) {
+        resultBadge.textContent = `Attempt ${state.attempt} of ${config.maxAttempts}`;
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultTitle.textContent = 'TRY AGAIN!';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-amber-300 drop-shadow';
+        resultSubtitle.textContent = `You needed ${config.targetScore - state.score} more points. You have 1 more try!`;
+
+        tryAgainBtn.textContent = `TRY AGAIN (${attemptsLeft} LEFT)`;
+        tryAgainBtn.classList.remove('hidden');
+        nextPlayerBtn.classList.add('hidden');
+      } else {
+        resultBadge.textContent = 'All Attempts Used';
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-400/20 border border-rose-300/40 text-rose-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultTitle.textContent = 'GAME OVER';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-rose-300 drop-shadow';
+        resultSubtitle.textContent = 'Thanks for playing Frost Tap Challenge!';
+
+        tryAgainBtn.classList.add('hidden');
+        nextPlayerBtn.classList.remove('hidden');
+      }
+    }
+
+    function resetForNewPlayer() {
+      state.attempt = 1;
+      state.score = 0;
+      state.timeLeft = config.duration;
+      state.screen = 'START';
+      shards = [];
+      particles = [];
+      floatingTexts = [];
+      revealedEmblems = [];
+
+      syncConfigLabels();
+      resultScreen.classList.add('hidden');
+      hudOverlay.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    }
+
+    // Button listeners
+    startBtn.addEventListener('click', () => {
+      startRound();
+    });
+
+    tryAgainBtn.addEventListener('click', () => {
+      if (state.attempt < config.maxAttempts) {
+        state.attempt += 1;
+        startRound();
+      }
+    });
+
+    nextPlayerBtn.addEventListener('click', () => {
+      resetForNewPlayer();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggleBtn.textContent = `Sound: ${state.soundEnabled ? 'ON' : 'OFF'}`;
+    });
+
+    // Supervisor panel controls
+    supervisorToggleBtn.addEventListener('click', () => {
+      document.getElementById('cfgTarget').value = config.targetScore;
+      document.getElementById('cfgIcePts').value = config.icePoints;
+      document.getElementById('cfgBonusPts').value = config.bonusPoints;
+      document.getElementById('cfgDuration').value = config.duration;
+      document.getElementById('cfgBonusVisibility').value = config.bonusVisibility;
+      supervisorModal.classList.remove('hidden');
+    });
+
+    closeSupervisorBtn.addEventListener('click', () => {
+      supervisorModal.classList.add('hidden');
+    });
+
+    saveAndResetSessionBtn.addEventListener('click', () => {
+      const t = parseInt(document.getElementById('cfgTarget').value, 10);
+      const i = parseInt(document.getElementById('cfgIcePts').value, 10);
+      const b = parseInt(document.getElementById('cfgBonusPts').value, 10);
+      const d = parseInt(document.getElementById('cfgDuration').value, 10);
+      const vis = document.getElementById('cfgBonusVisibility').value;
+
+      if (!isNaN(t) && t >= 10) config.targetScore = t;
+      if (!isNaN(i) && i >= 1) config.icePoints = i;
+      if (!isNaN(b) && b >= 2) config.bonusPoints = b;
+      if (!isNaN(d) && d >= 5) config.duration = d;
+      if (vis === 'surprise' || vis === 'visible') config.bonusVisibility = vis;
+
+      supervisorModal.classList.add('hidden');
+      resetForNewPlayer();
+    });
+
+    // =========================================================================
+    // 9. MAIN 60 FPS ANIMATION & RENDER LOOP
+    // =========================================================================
+    let lastTimestamp = 0;
+
+    function updateAndRender(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05); // clamp dt for tab switches
+      lastTimestamp = timestamp;
+      state.elapsedTime += dt;
+
+      ctx.save();
+
+      // Subtle screen shake on bonus hit
+      if (state.screenShake > 0) {
+        const sx = (Math.random() - 0.5) * state.screenShake;
+        const sy = (Math.random() - 0.5) * state.screenShake;
+        ctx.translate(sx, sy);
+        state.screenShake = Math.max(0, state.screenShake - dt * 28);
+      }
+
+      // 1. Draw winter backdrop
+      drawWinterBackdrop(dt);
+
+      // 2. Update & draw gameplay entities
+      if (state.screen === 'PLAYING') {
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHudUI();
+          finishRound();
+        } else {
+          updateHudUI();
+        }
+
+        // Dynamic spawn pacing (gradually ramps up intensity in final 12 seconds)
+        state.spawnTimer += dt;
+        if (state.spawnTimer >= state.nextSpawnInterval) {
+          state.spawnTimer = 0;
+          spawnShard();
+          const urgency = state.timeLeft < 12 ? 0.78 : 1.0;
+          state.nextSpawnInterval = (0.28 + Math.random() * 0.36) * urgency;
+        }
+      } else if (state.screen === 'START') {
+        // Gentle background demo shards falling behind Start Card
+        state.spawnTimer += dt;
+        if (state.spawnTimer >= 0.75 && shards.length < 7) {
+          state.spawnTimer = 0;
+          spawnShard();
+        }
+      }
+
+      // Update and render falling shards
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.y += s.speedY * dt;
+        s.x += Math.cos(state.elapsedTime * s.swayFreq + s.phase) * s.swayAmp * dt;
+        s.rotation += s.rotSpeed * dt;
+
+        // Keep within horizontal screen bounds
+        const pad = s.radius + 8;
+        if (s.x < pad) s.x = pad;
+        if (s.x > viewWidth - pad) s.x = viewWidth - pad;
+
+        // Remove if past bottom edge
+        if (s.y - s.radius > viewHeight + 30) {
+          shards.splice(i, 1);
+          continue;
+        }
+        // Draw falling frost/red trail above shard
+        ctx.save();
+        ctx.translate(s.x, s.y);
+
+        const showRedWhileFalling = s.isBonus && config.bonusVisibility === 'visible';
+        const trailHeight = 52 * s.scale;
+        const trailGrad = ctx.createLinearGradient(0, -trailHeight, 0, 10 * s.scale);
+        if (showRedWhileFalling) {
+          trailGrad.addColorStop(0, 'rgba(200, 16, 46, 0)');
+          trailGrad.addColorStop(1, 'rgba(200, 16, 46, 0.42)');
+        } else {
+          trailGrad.addColorStop(0, 'rgba(186, 230, 253, 0)');
+          trailGrad.addColorStop(1, 'rgba(125, 211, 252, 0.34)');
+        }
+        ctx.fillStyle = trailGrad;
+        ctx.beginPath();
+        ctx.moveTo(-24 * s.scale, 0);
+        ctx.lineTo(0, -trailHeight);
+        ctx.lineTo(24 * s.scale, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rotate and draw cached shard sprite
+        const pulse = showRedWhileFalling ? 1 + Math.sin(state.elapsedTime * 9 + s.phase) * 0.05 : 1;
+        ctx.rotate(s.rotation);
+        ctx.scale(s.scale * pulse, s.scale * pulse);
+
+        const sprite = showRedWhileFalling ? spriteCache.bonusShard : spriteCache.iceVariants[s.variantIndex];
+        ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+        ctx.restore();
+      }
+
+      // Update and render shatter particles & shockwave rings
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= p.decay * dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        if (p.isRing) {
+          const progress = 1 - p.life;
+          const r = p.radius + (p.maxRadius - p.radius) * progress;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = p.isBonus
+            ? `rgba(200, 16, 46, ${p.life * 0.95})`
+            : `rgba(224, 242, 254, ${p.life * 0.85})`;
+          ctx.lineWidth = (p.isBonus ? 5.5 : 4) * p.life;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 420 * dt; // gravity on shattered ice bits
+          p.rotation += p.rotSpeed * dt;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.isBonus ? BRAND_COLORS.marlboroRed : '#e0f2fe';
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.lineTo(p.size * 0.85, p.size * 0.6);
+          ctx.lineTo(-p.size * 0.75, p.size * 0.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Update and render revealed Marlboro Red "M" emblems when a bonus shard shatters
+      for (let i = revealedEmblems.length - 1; i >= 0; i--) {
+        const em = revealedEmblems[i];
+        em.life -= em.decay * dt;
+        em.y -= 52 * dt;
+        if (em.life <= 0) {
+          revealedEmblems.splice(i, 1);
+          continue;
+        }
+
+        // Spring-out scale animation
+        const t = 1 - em.life;
+        const springScale = t < 0.25
+          ? 0.45 + (t / 0.25) * 0.72
+          : 1.17 - ((t - 0.25) / 0.75) * 0.17;
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, em.life * 1.5);
+        ctx.translate(em.x, em.y);
+        ctx.scale(springScale, springScale);
+        if (spriteCache.emblemM) {
+          ctx.drawImage(spriteCache.emblemM, -spriteCache.emblemM.width / 2, -spriteCache.emblemM.height / 2);
+        }
+        ctx.restore();
+      }
+
+      // Update and render floating score popups (+5 / +10 in Marlboro Red for bonus)
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.life -= ft.decay * dt;
+        ft.y -= 68 * dt;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        const popScale = ft.scale * (1 + (1 - ft.life) * 0.22);
+        ctx.translate(ft.x, ft.y + (ft.isBonus ? 28 : 0));
+        ctx.scale(popScale, popScale);
+        ctx.font = '900 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = ft.isBonus ? BRAND_COLORS.white : 'rgba(12, 74, 110, 0.92)';
+        ctx.strokeText(ft.text, 0, 0);
+
+        ctx.fillStyle = ft.isBonus ? BRAND_COLORS.marlboroRed : BRAND_COLORS.white;
+        ctx.fillText(ft.text, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(updateAndRender);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      buildShardSprites();
+      initAmbientSnow();
+      syncConfigLabels();
+      updateHudUI();
+      requestAnimationFrame(updateAndRender);
+    };
+  </script>
+</body>
+</html>
