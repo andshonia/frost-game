@@ -4,11 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Frost Tap Challenge</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Everything is bundled locally so the game runs with no internet connection -->
+  <link rel="stylesheet" href="assets/css/tailwind.css">
   <style>
+    /* Inter (SIL Open Font License, see assets/fonts/Inter-LICENSE.txt) */
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-display: block;
+      src: url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 600;
+      font-display: block;
+      src: url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 700;
+      font-display: block;
+      src: url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 800;
+      font-display: block;
+      src: url('assets/fonts/inter-latin-800-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 900;
+      font-display: block;
+      src: url('assets/fonts/inter-latin-900-normal.woff2') format('woff2');
+    }
+
+    /* Brand "M" font. Drop the licensed file into assets/fonts/ (any of these names). */
+    @font-face {
+      font-family: 'Hackney Vector';
+      src: url('assets/fonts/HackneyVector.woff2') format('woff2'),
+           url('assets/fonts/HackneyVector.woff') format('woff'),
+           url('assets/fonts/HackneyVector.otf') format('opentype'),
+           url('assets/fonts/HackneyVector.ttf') format('truetype');
+      font-display: block;
+    }
+    .font-hackney { font-family: 'Hackney Vector', 'Inter', sans-serif; }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -93,7 +139,7 @@
       </div>
       <!-- Progress Bar -->
       <div class="w-40 sm:w-56 h-2.5 rounded-full bg-slate-950/60 border border-sky-200/20 overflow-hidden p-0.5">
-        <div id="hudProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+        <div id="hudProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#ff4d63] to-[#C8102E] transition-all duration-150" style="width: 0%;"></div>
       </div>
     </div>
 
@@ -110,7 +156,7 @@
         <div id="hudTimer" class="text-xl sm:text-3xl font-black tabular-nums tracking-tight text-white">0:30</div>
       </div>
       <div class="btn-glass rounded-full px-3 py-1 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-white border-[#C8102E]/60">
-        <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-[#C8102E] text-white text-[10px] font-black shadow-sm">M</span>
+        <span class="font-hackney inline-flex items-center justify-center w-4 h-4 rounded-sm bg-[#C8102E] text-white text-[10px] font-black shadow-sm">M</span>
         <span>BONUS: +<span id="hudBonusPts">10</span> PTS</span>
       </div>
     </div>
@@ -144,9 +190,9 @@
           <div class="text-[10px] text-sky-200/70 font-semibold">Standard</div>
         </div>
         <div class="rounded-2xl bg-[#C8102E]/25 border border-[#C8102E]/60 p-3">
-          <div class="text-xs font-bold uppercase text-white">M Bonus</div>
+          <div class="text-xs font-bold uppercase text-white"><span class="font-hackney">M</span> Bonus</div>
           <div class="text-xl sm:text-2xl font-black text-white mt-0.5">+<span id="startBonusVal">10</span></div>
-          <div id="startBonusModeTag" class="text-[10px] text-rose-200 font-semibold">Surprise Inside</div>
+          <div id="startBonusModeTag" class="text-[10px] text-white/80 font-semibold">Surprise Inside</div>
         </div>
       </div>
 
@@ -163,7 +209,7 @@
   <!-- Screen 3: Result Screen (Win / Try Again / Final) -->
   <div id="resultScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-950/55 backdrop-blur-md">
     <div class="btn-glass w-full max-w-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-sky-200/30">
-      <div id="resultBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest mb-3">
+      <div id="resultBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C8102E]/30 border border-[#C8102E]/70 text-white text-xs font-extrabold uppercase tracking-widest mb-3">
         Round Complete
       </div>
 
@@ -184,7 +230,7 @@
         </div>
         <div class="mt-3 pt-3 border-t border-sky-200/15 flex justify-around text-xs font-semibold text-sky-200/85">
           <div>Ice Tapped: <span id="statIceCount" class="font-extrabold text-white">0</span></div>
-          <div>M Bonus Tapped: <span id="statBonusCount" class="font-extrabold text-amber-300">0</span></div>
+          <div>M Bonus Tapped: <span id="statBonusCount" class="font-extrabold text-[#ff4d63]">0</span></div>
         </div>
       </div>
 
@@ -234,7 +280,7 @@
         </div>
         <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
           <span class="font-semibold text-sky-100">Round Duration (sec)</span>
-          <input id="cfgDuration" type="number" min="5" max="120" value="30" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
+          <input id="cfgDuration" type="number" min="5" max="30" value="30" class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-300/30 text-right font-bold text-white" />
         </div>
         <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-sky-200/15">
           <span class="font-semibold text-sky-100">Bonus Shard Style</span>
@@ -301,7 +347,12 @@
 
     const spriteCache = {
       iceVariants: [],
+      iceGlows: [],
+      iceHalves: [],
+      iceChips: [],
       bonusShard: null,
+      bonusHalves: [],
+      redChips: [],
       emblemM: null
     };
 
@@ -448,228 +499,415 @@
     }
 
     // =========================================================================
-    // 4. OFF-SCREEN PROCEDURAL CRYSTAL & HACKNEY-STYLE "M" SPRITE GENERATOR
+    // 4. OFF-SCREEN CRYSTAL SPRITE GENERATOR (ice gems, red "M" gem, halves, chips)
     // =========================================================================
-    function drawDistressedVectorM(c, scale = 1) {
-      // Bold, rugged distressed brush/vector "M" inspired by Hackney Vector style
+    const LIGHT_DIR = { x: -0.55, y: -0.83 }; // light comes from the upper-left
+
+    const PALETTE = {
+      ice:   { dark: [0, 78, 210],   light: [125, 215, 255] },
+      frost: { dark: [150, 190, 232], light: [255, 255, 255] },
+      red:   { dark: [120, 0, 18],   light: [255, 72, 92] }
+    };
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function mixColor(c1, c2, t, alpha = 1) {
+      t = Math.max(0, Math.min(1, t));
+      return `rgba(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))}, ${alpha})`;
+    }
+
+    // Small deterministic RNG so the gem shapes are identical on every load
+    function seededRandom(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function tracePoly(c, pts) {
+      c.beginPath();
+      pts.forEach((p, i) => (i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+      c.closePath();
+    }
+
+    // Chunky, slightly irregular gem outline (like the reference crystals)
+    function makeGemOutline(radius, sides, jitter, rotation, seed) {
+      const rnd = seededRandom(seed);
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const a = rotation + (i / sides) * Math.PI * 2 + (rnd() - 0.5) * 0.28;
+        const r = radius * (1 - jitter / 2 + rnd() * jitter);
+        pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+      }
+      return pts;
+    }
+
+    function makeEmptyCanvas(size) {
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const c = off.getContext('2d');
+      c.translate(size / 2, size / 2);
+      return { off, c };
+    }
+
+    // Fill a polygon with lit facets: two internal "cores" joined by a ridge,
+    // each facet shaded by how much it faces the upper-left light.
+    function drawFacets(c, pts, pal, alpha, edgeAlpha) {
+      const R = Math.max(...pts.map((p) => Math.hypot(p.x, p.y)));
+      const A = { x: -0.24 * R, y: -0.22 * R };
+      const B = { x: 0.2 * R, y: 0.18 * R };
+      const n = pts.length;
+      const k = Math.ceil(n / 2);
+      const tris = [];
+      for (let i = 0; i < n; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % n];
+        tris.push([i < k ? A : B, p1, p2]);
+      }
+      tris.push([A, pts[k], B]);
+      tris.push([A, B, pts[0]]);
+
+      tris.forEach((tri, idx) => {
+        const cx = (tri[0].x + tri[1].x + tri[2].x) / 3;
+        const cy = (tri[0].y + tri[1].y + tri[2].y) / 3;
+        const len = Math.hypot(cx, cy) || 1;
+        const facing = (cx / len) * LIGHT_DIR.x + (cy / len) * LIGHT_DIR.y; // -1..1
+        let t = 0.06 + (facing + 1) * 0.36 + ((idx * 37) % 10) / 100;
+        if (idx >= n) t = 0.62; // central ridge planes
+        c.beginPath();
+        c.moveTo(tri[0].x, tri[0].y);
+        c.lineTo(tri[1].x, tri[1].y);
+        c.lineTo(tri[2].x, tri[2].y);
+        c.closePath();
+        c.fillStyle = mixColor(pal.dark, pal.light, t, alpha);
+        c.fill();
+        c.strokeStyle = `rgba(255, 255, 255, ${edgeAlpha})`;
+        c.lineWidth = 1.1;
+        c.lineJoin = 'round';
+        c.stroke();
+      });
+
+      // Glassy specular sheen across the upper-left
+      c.save();
+      tracePoly(c, pts);
+      c.clip();
+      const sheen = c.createLinearGradient(-R, -R, R * 0.3, R * 0.3);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+      sheen.addColorStop(0.4, 'rgba(255, 255, 255, 0.04)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      c.fillStyle = sheen;
+      c.fillRect(-R, -R, R * 2, R * 2);
+      c.restore();
+    }
+
+    // Brand "M": uses the Hackney Vector font when its file is in assets/fonts,
+    // otherwise a clean bold vector M as a fallback.
+    let hackneyAvailable = false;
+
+    function drawEmblemM(c, scale = 1) {
       c.save();
       c.scale(scale, scale);
-      c.fillStyle = BRAND_COLORS.white;
+      if (hackneyAvailable) {
+        c.font = '64px "Hackney Vector"';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const w = c.measureText('M').width || 46;
+        const k = 46 / w; // fit the glyph to ~46px wide like the vector M
+        c.scale(k, k);
+        c.shadowColor = 'rgba(255, 255, 255, 0.95)';
+        c.shadowBlur = 12;
+        c.fillStyle = BRAND_COLORS.white;
+        c.fillText('M', 0, 3);
+        c.shadowBlur = 0;
+        c.fillText('M', 0, 3);
+        c.restore();
+        return;
+      }
       c.beginPath();
-      // Left leg with rough brush notch
-      c.moveTo(-23, 21);
-      c.lineTo(-24, -19);
-      c.lineTo(-20, -22);
+      c.moveTo(-22, 21);
+      c.lineTo(-22, -21);
       c.lineTo(-10, -21);
-      c.lineTo(0, -5);
-      // Right peak & leg with organic vector edges
-      c.lineTo(10, -22);
-      c.lineTo(21, -21);
-      c.lineTo(24, -17);
+      c.lineTo(0, -3);
+      c.lineTo(10, -21);
+      c.lineTo(22, -21);
       c.lineTo(22, 21);
-      c.lineTo(12, 22);
-      c.lineTo(12, -2);
-      c.lineTo(0, 14);
-      c.lineTo(-12, -2);
-      c.lineTo(-12, 22);
+      c.lineTo(11, 21);
+      c.lineTo(11, -4);
+      c.lineTo(3, 10);
+      c.lineTo(-3, 10);
+      c.lineTo(-11, -4);
+      c.lineTo(-11, 21);
       c.closePath();
+      c.lineJoin = 'round';
+      // soft white glow, then crisp fill
+      c.shadowColor = 'rgba(255, 255, 255, 0.95)';
+      c.shadowBlur = 12;
+      c.fillStyle = BRAND_COLORS.white;
       c.fill();
-
-      // Subtle dry-brush distress slashes for authentic Hackney Vector texture
-      c.globalCompositeOperation = 'destination-out';
-      c.fillStyle = 'rgba(0,0,0,0.85)';
-      c.beginPath();
-      c.moveTo(-19, -8);
-      c.lineTo(-14, -11);
-      c.lineTo(-17, -2);
-      c.closePath();
-      c.fill();
-
-      c.beginPath();
-      c.moveTo(16, 4);
-      c.lineTo(21, 1);
-      c.lineTo(18, 10);
-      c.closePath();
+      c.shadowBlur = 0;
       c.fill();
       c.restore();
     }
 
-    function buildShardSprites() {
-      // Create 3 distinct faceted crystal silhouettes for cold translucent ice shards
-      const polygonVariants = [
-        [
-          { x: 0, y: -56 },
-          { x: 36, y: -24 },
-          { x: 42, y: 20 },
-          { x: 8, y: 56 },
-          { x: -34, y: 30 },
-          { x: -40, y: -18 }
-        ],
-        [
-          { x: -6, y: -58 },
-          { x: 38, y: -30 },
-          { x: 32, y: 26 },
-          { x: -4, y: 54 },
-          { x: -42, y: 18 },
-          { x: -34, y: -32 }
-        ],
-        [
-          { x: 4, y: -55 },
-          { x: 44, y: -14 },
-          { x: 28, y: 38 },
-          { x: -12, y: 55 },
-          { x: -42, y: 12 },
-          { x: -28, y: -36 }
-        ]
-      ];
+    function buildIceSprite(pts) {
+      const { off, c } = makeEmptyCanvas(190);
+      // Outer cyan frost glow
+      c.save();
+      c.shadowColor = 'rgba(56, 189, 248, 0.95)';
+      c.shadowBlur = 22;
+      tracePoly(c, pts);
+      c.fillStyle = 'rgba(125, 211, 252, 0.95)';
+      c.fill();
+      c.restore();
 
-      spriteCache.iceVariants = polygonVariants.map((pts) => {
-        const size = 160;
-        const off = document.createElement('canvas');
-        off.width = size;
-        off.height = size;
-        const c = off.getContext('2d');
-        c.translate(size / 2, size / 2);
+      drawFacets(c, pts, PALETTE.ice, 0.94, 0.55);
 
-        // Outer soft frost glow
+      // Crisp outer rim + faint inner rim
+      tracePoly(c, pts);
+      c.strokeStyle = 'rgba(240, 250, 255, 0.95)';
+      c.lineWidth = 2.4;
+      c.lineJoin = 'round';
+      c.stroke();
+      tracePoly(c, pts.map((p) => ({ x: p.x * 0.9, y: p.y * 0.9 })));
+      c.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      c.lineWidth = 1;
+      c.stroke();
+      return off;
+    }
+
+    // Big soft silhouette used for the pulsing "glowing ice" look
+    function buildGlowSprite(pts, color) {
+      const { off, c } = makeEmptyCanvas(240);
+      c.shadowColor = color;
+      c.shadowBlur = 38;
+      tracePoly(c, pts.map((p) => ({ x: p.x * 1.04, y: p.y * 1.04 })));
+      c.fillStyle = color;
+      c.fill();
+      return off;
+    }
+
+    function buildBonusSprite() {
+      const { off, c } = makeEmptyCanvas(200);
+      const outer = makeGemOutline(60, 8, 0.1, -Math.PI / 2 + 0.2, 77);
+      const inner = makeGemOutline(45, 7, 0.08, -Math.PI / 2 + 0.05, 91);
+
+      // Red aura + frosted outer crystal shell
+      c.save();
+      c.shadowColor = 'rgba(200, 16, 46, 0.85)';
+      c.shadowBlur = 24;
+      tracePoly(c, outer);
+      c.fillStyle = 'rgba(235, 244, 255, 0.7)';
+      c.fill();
+      c.restore();
+      drawFacets(c, outer, PALETTE.frost, 0.6, 0.6);
+
+      // Ruby core
+      c.save();
+      c.shadowColor = 'rgba(120, 0, 20, 0.6)';
+      c.shadowBlur = 8;
+      tracePoly(c, inner);
+      c.fillStyle = BRAND_COLORS.marlboroRed;
+      c.fill();
+      c.restore();
+      drawFacets(c, inner, PALETTE.red, 0.95, 0.35);
+
+      // Inner red glow under the emblem
+      const core = c.createRadialGradient(0, 0, 4, 0, 0, 40);
+      core.addColorStop(0, 'rgba(255, 70, 90, 0.75)');
+      core.addColorStop(1, 'rgba(200, 16, 46, 0)');
+      c.save();
+      tracePoly(c, inner);
+      c.clip();
+      c.fillStyle = core;
+      c.fillRect(-50, -50, 100, 100);
+      c.restore();
+
+      // Rims
+      tracePoly(c, inner);
+      c.strokeStyle = 'rgba(255, 200, 205, 0.7)';
+      c.lineWidth = 1.6;
+      c.stroke();
+      tracePoly(c, outer);
+      c.strokeStyle = BRAND_COLORS.white;
+      c.lineWidth = 2.6;
+      c.lineJoin = 'round';
+      c.stroke();
+
+      drawEmblemM(c, 0.95);
+      return { sprite: off, outline: outer };
+    }
+
+    // Split a sprite into two halves along a jagged crack line
+    function splitSprite(sprite, angle) {
+      const s = sprite.width;
+      const crack = [];
+      for (let x = -s, i = 0; x <= s; x += 13, i++) {
+        crack.push({ x, y: i % 2 === 0 ? -4 : 4 });
+      }
+      const halves = [-1, 1].map((side) => {
+        const { off, c } = makeEmptyCanvas(s);
         c.save();
-        c.shadowColor = 'rgba(56, 189, 248, 0.85)';
-        c.shadowBlur = 18;
+        c.rotate(angle);
         c.beginPath();
-        pts.forEach((p, idx) => (idx === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+        c.moveTo(-s, side * s);
+        crack.forEach((p) => c.lineTo(p.x, p.y));
+        c.lineTo(s, side * s);
         c.closePath();
+        c.clip();
+        c.rotate(-angle);
+        c.drawImage(sprite, -s / 2, -s / 2);
+        // bright fresh-fracture edge
+        c.rotate(angle);
+        c.beginPath();
+        crack.forEach((p, i) => (i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+        c.globalCompositeOperation = 'source-atop';
+        c.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        c.lineWidth = 3;
+        c.stroke();
+        c.restore();
+        // direction this half flies (perpendicular to the crack)
+        const dir = { x: -Math.sin(angle) * side, y: Math.cos(angle) * side };
+        return { sprite: off, dir };
+      });
+      return halves;
+    }
 
-        const baseGrad = c.createLinearGradient(-40, -55, 40, 55);
-        baseGrad.addColorStop(0, '#e0f2fe');
-        baseGrad.addColorStop(0.45, '#38bdf8');
-        baseGrad.addColorStop(1, '#0284c7');
-        c.fillStyle = baseGrad;
+    // Tiny faceted crystal chips for the burst
+    function buildChipSprites(pal, glowColor, seedBase) {
+      const chips = [];
+      for (let i = 0; i < 5; i++) {
+        const { off, c } = makeEmptyCanvas(64);
+        const pts = makeGemOutline(16, 3 + (i % 3), 0.5, i * 1.3, seedBase + i * 13);
+        c.save();
+        c.shadowColor = glowColor;
+        c.shadowBlur = 8;
+        tracePoly(c, pts);
+        c.fillStyle = mixColor(pal.dark, pal.light, 0.55, 0.95);
         c.fill();
         c.restore();
-
-        // Inner crystal facets (triangles connecting vertices to an off-center core)
-        const core = { x: -6, y: -8 };
-        pts.forEach((p1, idx) => {
-          const p2 = pts[(idx + 1) % pts.length];
-          c.beginPath();
-          c.moveTo(core.x, core.y);
-          c.lineTo(p1.x, p1.y);
-          c.lineTo(p2.x, p2.y);
-          c.closePath();
-
-          const alpha = idx % 2 === 0 ? 0.34 : 0.14;
-          c.fillStyle = idx < 2 ? `rgba(255, 255, 255, ${alpha + 0.18})` : `rgba(186, 230, 253, ${alpha})`;
-          c.fill();
-          c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-          c.lineWidth = 1.2;
-          c.stroke();
-        });
-
-        // Crisp outer rim highlight
+        // two-tone facet: lit half + shaded half
         c.beginPath();
-        pts.forEach((p, idx) => (idx === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+        c.moveTo(0, 0);
+        c.lineTo(pts[0].x, pts[0].y);
+        c.lineTo(pts[1].x, pts[1].y);
         c.closePath();
-        c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        c.lineWidth = 2.2;
+        c.fillStyle = mixColor(pal.dark, pal.light, 0.9, 0.9);
+        c.fill();
+        tracePoly(c, pts);
+        c.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        c.lineWidth = 1.4;
         c.stroke();
+        chips.push(off);
+      }
+      return chips;
+    }
 
-        return off;
-      });
-
-      // Build Marlboro Red (#C8102E) "M" Bonus Shard Sprite
-      const bSize = 180;
-      const bOff = document.createElement('canvas');
-      bOff.width = bSize;
-      bOff.height = bSize;
-      const bc = bOff.getContext('2d');
-      bc.translate(bSize / 2, bSize / 2);
-
-      const bonusPts = [
-        { x: 0, y: -58 },
-        { x: 42, y: -26 },
-        { x: 44, y: 24 },
-        { x: 0, y: 58 },
-        { x: -44, y: 24 },
-        { x: -42, y: -26 }
+    function buildShardSprites() {
+      const iceOutlines = [
+        makeGemOutline(52, 8, 0.16, -Math.PI / 2 + 0.3, 11),
+        makeGemOutline(52, 7, 0.2, -Math.PI / 2 - 0.1, 23),
+        makeGemOutline(50, 9, 0.14, -Math.PI / 2 + 0.15, 42)
       ];
 
-      // Marlboro Red (#C8102E) aura & crystal body
-      bc.save();
-      bc.shadowColor = 'rgba(200, 16, 46, 0.95)';
-      bc.shadowBlur = 22;
-      bc.beginPath();
-      bonusPts.forEach((p, idx) => (idx === 0 ? bc.moveTo(p.x, p.y) : bc.lineTo(p.x, p.y)));
-      bc.closePath();
+      spriteCache.iceVariants = iceOutlines.map(buildIceSprite);
+      spriteCache.iceGlows = iceOutlines.map((pts) => buildGlowSprite(pts, 'rgba(56, 189, 248, 0.9)'));
+      spriteCache.iceHalves = spriteCache.iceVariants.map((sp, i) => splitSprite(sp, -0.5 + i * 0.45));
 
-      const redGrad = bc.createLinearGradient(-42, -55, 42, 55);
-      redGrad.addColorStop(0, '#ef2343');
-      redGrad.addColorStop(0.45, BRAND_COLORS.marlboroRed);
-      redGrad.addColorStop(1, '#85091d');
-      bc.fillStyle = redGrad;
-      bc.fill();
-      bc.restore();
+      const bonus = buildBonusSprite();
+      spriteCache.bonusShard = bonus.sprite;
+      spriteCache.bonusHalves = splitSprite(bonus.sprite, -0.35);
 
-      // Faceted ruby planes
-      const bCore = { x: 0, y: -6 };
-      bonusPts.forEach((p1, idx) => {
-        const p2 = bonusPts[(idx + 1) % bonusPts.length];
-        bc.beginPath();
-        bc.moveTo(bCore.x, bCore.y);
-        bc.lineTo(p1.x, p1.y);
-        bc.lineTo(p2.x, p2.y);
-        bc.closePath();
-        bc.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.22)';
-        bc.fill();
-        bc.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        bc.lineWidth = 1.2;
-        bc.stroke();
+      // The revealed emblem is the full red "M" gem
+      spriteCache.emblemM = bonus.sprite;
+
+      spriteCache.iceChips = buildChipSprites(PALETTE.ice, 'rgba(56, 189, 248, 0.9)', 300);
+      spriteCache.redChips = buildChipSprites(PALETTE.red, 'rgba(255, 60, 80, 0.9)', 500);
+    }
+
+    // -------------------------------------------------------------------------
+    // Artwork sprites cut from the supplied visuals (assets/sprites/*.png).
+    // If they load, they replace the code-drawn crystals above.
+    // -------------------------------------------------------------------------
+    const ART_FILES = {
+      ice: 'assets/sprites/ice.png',
+      iceGlow: 'assets/sprites/ice_glow.png',
+      iceBroken: 'assets/sprites/ice_broken.png',
+      bonus: 'assets/sprites/bonus.png',
+      bonusFire: 'assets/sprites/bonus_fire.png',
+      bonusBroken: 'assets/sprites/bonus_broken.png'
+    };
+    // The artwork is ~2x the in-game size so it stays sharp on large / HiDPI touch screens
+    const ART_SCALE = 0.5;
+    let artImages = null;
+
+    function loadArtSprites() {
+      const jobs = Object.entries(ART_FILES).map(([key, url]) => new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => { im.artScale = ART_SCALE; resolve([key, im]); };
+        im.onerror = () => resolve([key, null]);
+        im.src = url;
+      }));
+      return Promise.all(jobs).then((list) => {
+        const loaded = Object.fromEntries(list);
+        if (Object.values(loaded).every(Boolean)) artImages = loaded;
       });
+    }
 
-      // Crisp White rim border (adhering strictly to White / Black / Marlboro Red palette)
-      bc.beginPath();
-      bonusPts.forEach((p, idx) => (idx === 0 ? bc.moveTo(p.x, p.y) : bc.lineTo(p.x, p.y)));
-      bc.closePath();
-      bc.strokeStyle = BRAND_COLORS.white;
-      bc.lineWidth = 2.8;
-      bc.stroke();
+    function applyArtSprites() {
+      if (!artImages) return;
+      spriteCache.iceVariants = [artImages.ice, artImages.iceGlow];
+      spriteCache.bonusShard = artImages.bonusFire;
+      spriteCache.emblemM = artImages.bonus;
+    }
 
-      // Draw distressed vector "M" emblem
-      bc.save();
-      bc.shadowColor = 'rgba(0, 0, 0, 0.6)';
-      bc.shadowBlur = 6;
-      drawDistressedVectorM(bc, 1.0);
-      bc.restore();
+    // Draw a sprite centred on the origin, honouring the artwork's down-scale
+    function drawSprite(c, sprite) {
+      const k = sprite.artScale || 1;
+      const w = sprite.width * k;
+      const h = sprite.height * k;
+      c.drawImage(sprite, -w / 2, -h / 2, w, h);
+    }
 
-      spriteCache.bonusShard = bOff;
+    // Flickering fire aura for a visible red bonus gem (drawn in shard-local space)
+    function drawFlameAura(scale, t, phase) {
+      const r = 50 * scale;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
 
-      // Also cache standalone Marlboro Red badge + "M" emblem for the Surprise-Inside reveal burst
-      const eSize = 140;
-      const eOff = document.createElement('canvas');
-      eOff.width = eSize;
-      eOff.height = eSize;
-      const ec = eOff.getContext('2d');
-      ec.translate(eSize / 2, eSize / 2);
+      const halo = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.7);
+      halo.addColorStop(0, 'rgba(255, 130, 30, 0.75)');
+      halo.addColorStop(1, 'rgba(255, 60, 0, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.7, 0, Math.PI * 2);
+      ctx.fill();
 
-      ec.save();
-      ec.shadowColor = 'rgba(0, 0, 0, 0.55)';
-      ec.shadowBlur = 14;
-      ec.fillStyle = BRAND_COLORS.marlboroRed;
-      ec.strokeStyle = BRAND_COLORS.white;
-      ec.lineWidth = 3.5;
-      ec.beginPath();
-      ec.moveTo(0, -42);
-      ec.lineTo(38, -16);
-      ec.lineTo(38, 22);
-      ec.lineTo(0, 44);
-      ec.lineTo(-38, 22);
-      ec.lineTo(-38, -16);
-      ec.closePath();
-      ec.fill();
-      ec.stroke();
-      ec.restore();
+      const n = 18;
+      for (let k = 0; k < n; k++) {
+        const a = -Math.PI - 0.35 + (k / (n - 1)) * (Math.PI + 0.7);
+        const upness = Math.max(0, -Math.sin(a)); // flames are taller on top
+        const flicker = 0.5 + 0.5 * Math.sin(t * 13 + k * 2.1 + phase);
+        const L = r * (0.22 + 0.5 * upness) * (0.7 + 0.5 * flicker);
+        const baseR = r * 0.86;
+        const b1 = { x: Math.cos(a - 0.3) * baseR, y: Math.sin(a - 0.3) * baseR };
+        const b2 = { x: Math.cos(a + 0.3) * baseR, y: Math.sin(a + 0.3) * baseR };
+        const sway = Math.sin(t * 7 + k) * r * 0.08;
+        const tip = { x: Math.cos(a) * (baseR + L) + sway, y: Math.sin(a) * (baseR + L) - L * 0.35 };
 
-      drawDistressedVectorM(ec, 0.92);
-      spriteCache.emblemM = eOff;
+        const g = ctx.createLinearGradient((b1.x + b2.x) / 2, (b1.y + b2.y) / 2, tip.x, tip.y);
+        g.addColorStop(0, 'rgba(255, 200, 80, 0.55)');
+        g.addColorStop(0.5, 'rgba(255, 110, 20, 0.35)');
+        g.addColorStop(1, 'rgba(255, 40, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(b1.x, b1.y);
+        ctx.quadraticCurveTo((b1.x + tip.x) / 2 - sway, (b1.y + tip.y) / 2, tip.x, tip.y);
+        ctx.quadraticCurveTo((b2.x + tip.x) / 2 + sway, (b2.y + tip.y) / 2, b2.x, b2.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // =========================================================================
@@ -690,7 +928,47 @@
       }
     }
 
+    // Cover artwork used as the game backdrop (falls back to the procedural scene until loaded)
+    const coverImage = new Image();
+    let coverReady = false;
+    coverImage.onload = () => { coverReady = true; };
+    coverImage.src = 'assets/cover.jpeg';
+
+    function drawCoverImage() {
+      // "object-fit: cover" behaviour: fill the viewport, crop the overflow
+      const iw = coverImage.naturalWidth;
+      const ih = coverImage.naturalHeight;
+      const scale = Math.max(viewWidth / iw, viewHeight / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (viewWidth - dw) / 2;          // center horizontally (keeps middle peak in view)
+      const dy = (viewHeight - dh) * 0.7;       // bias toward bottom so the ice shelf stays visible
+      ctx.drawImage(coverImage, dx, dy, dw, dh);
+    }
+
+    function drawAmbientSnow(dt) {
+      for (let i = 0; i < ambientSnow.length; i++) {
+        const s = ambientSnow[i];
+        s.y += s.speedY * dt;
+        s.x += Math.sin(state.elapsedTime * 1.4 + s.drift) * 14 * dt;
+        if (s.y > viewHeight) {
+          s.y = -5;
+          s.x = Math.random() * viewWidth;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fill();
+      }
+    }
+
     function drawWinterBackdrop(dt) {
+      if (coverReady) {
+        drawCoverImage();
+        drawAmbientSnow(dt);
+        return;
+      }
+
       // Deep Arctic Twilight Sky Gradient
       const skyGrad = ctx.createLinearGradient(0, 0, 0, viewHeight);
       skyGrad.addColorStop(0, '#0f284e');
@@ -768,19 +1046,7 @@
       ctx.fillRect(0, horizonY - 2, viewWidth, 4);
 
       // Ambient drifting snow specks
-      for (let i = 0; i < ambientSnow.length; i++) {
-        const s = ambientSnow[i];
-        s.y += s.speedY * dt;
-        s.x += Math.sin(state.elapsedTime * 1.4 + s.drift) * 14 * dt;
-        if (s.y > viewHeight) {
-          s.y = -5;
-          s.x = Math.random() * viewWidth;
-        }
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
-        ctx.fill();
-      }
+      drawAmbientSnow(dt);
     }
 
     // =========================================================================
@@ -829,40 +1095,81 @@
       shards.sort((a, b) => a.scale - b.scale);
     }
 
-    function createShatterEffect(x, y, scale, isBonus) {
-      const count = isBonus ? 18 : 13;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = (120 + Math.random() * 260) * Math.max(0.8, scale);
+    function createShatterEffect(s) {
+      const { x, y, scale, isBonus } = s;
+      const showRed = isBonus && config.bonusVisibility === 'visible';
+
+      // 1a. Artwork: show the matching "broken crystal" frame bursting outward
+      if (artImages) {
+        const broken = showRed ? artImages.bonusBroken : artImages.iceBroken;
         particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 60,
-          size: (5 + Math.random() * 8) * scale,
-          rotation: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 14,
+          type: 'burst',
+          sprite: broken,
+          x, y,
+          rotation: s.rotation * 0.5,
+          scale,
           life: 1.0,
-          decay: 1.8 + Math.random() * 0.9,
-          isBonus,
-          isRing: false
+          decay: 2.3
         });
       }
 
-      // Expanding shockwave ring on tap
+      // 1b. Code-drawn fallback: the gem cracks in two and the halves fly apart
+      const halves = artImages ? [] : showRed ? spriteCache.bonusHalves : spriteCache.iceHalves[s.variantIndex];
+      halves.forEach((h) => {
+        // rotate the split direction by the shard's current rotation
+        const cos = Math.cos(s.rotation);
+        const sin = Math.sin(s.rotation);
+        const dx = h.dir.x * cos - h.dir.y * sin;
+        const dy = h.dir.x * sin + h.dir.y * cos;
+        const speed = (110 + Math.random() * 60) * Math.max(0.8, scale);
+        particles.push({
+          type: 'half',
+          sprite: h.sprite,
+          x, y,
+          vx: dx * speed,
+          vy: dy * speed - 90,
+          rotation: s.rotation,
+          rotSpeed: (dx > 0 ? 1 : -1) * (2 + Math.random() * 2.5),
+          scale,
+          life: 1.0,
+          decay: 1.7
+        });
+      });
+
+      // 2. A spray of small faceted chips (red ones for the bonus gem)
+      const chips = isBonus ? spriteCache.redChips : spriteCache.iceChips;
+      const count = isBonus ? 16 : 11;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = (160 + Math.random() * 280) * Math.max(0.8, scale);
+        particles.push({
+          type: 'chip',
+          sprite: chips[i % chips.length],
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 70,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          size: (0.35 + Math.random() * 0.45) * scale,
+          life: 1.0,
+          decay: 1.5 + Math.random() * 0.8
+        });
+      }
+
+      // 3. Bright flash + expanding shockwave ring
+      particles.push({ type: 'flash', x, y, radius: 70 * scale, life: 1.0, decay: 4.5, isBonus });
       particles.push({
-        x,
-        y,
+        type: 'ring',
+        x, y,
         radius: 12 * scale,
-        maxRadius: 72 * scale,
+        maxRadius: 78 * scale,
         life: 1.0,
         decay: 3.2,
-        isBonus,
-        isRing: true
+        isBonus
       });
     }
 
-    function createFloatingScore(x, y, points, isBonus) {
+    function createFloatingScore(x, y, points, isBonus, revealEmblem) {
       floatingTexts.push({
         x,
         y,
@@ -874,7 +1181,7 @@
       });
 
       // Pop-out Marlboro Red "M" emblem reveal on bonus shard shatter
-      if (isBonus) {
+      if (revealEmblem) {
         revealedEmblems.push({
           x,
           y: y - 22,
@@ -914,8 +1221,9 @@
             state.iceTapped += 1;
           }
 
-          createShatterEffect(s.x, s.y, s.scale, s.isBonus);
-          createFloatingScore(s.x, s.y, pts, s.isBonus);
+          createShatterEffect(s);
+          // In "surprise" mode the red M gem pops out of the broken ice
+          createFloatingScore(s.x, s.y, pts, s.isBonus, s.isBonus && config.bonusVisibility === 'surprise');
           playTapSound(s.isBonus);
           updateHudUI();
 
@@ -1010,18 +1318,18 @@
 
       if (isWin) {
         resultBadge.textContent = 'Target Reached!';
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C8102E]/30 border border-[#C8102E]/70 text-white text-xs font-extrabold uppercase tracking-widest mb-3';
         resultTitle.textContent = 'YOU WIN!';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-emerald-300 drop-shadow';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-white drop-shadow';
         resultSubtitle.textContent = 'Awesome reflexes! Show this screen to claim your gift.';
 
         tryAgainBtn.classList.add('hidden');
         nextPlayerBtn.classList.remove('hidden');
       } else if (attemptsLeft > 0) {
         resultBadge.textContent = `Attempt ${state.attempt} of ${config.maxAttempts}`;
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-xs font-extrabold uppercase tracking-widest mb-3';
         resultTitle.textContent = 'TRY AGAIN!';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-amber-300 drop-shadow';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-sky-100 drop-shadow';
         resultSubtitle.textContent = `You needed ${config.targetScore - state.score} more points. You have 1 more try!`;
 
         tryAgainBtn.textContent = `TRY AGAIN (${attemptsLeft} LEFT)`;
@@ -1029,9 +1337,9 @@
         nextPlayerBtn.classList.add('hidden');
       } else {
         resultBadge.textContent = 'All Attempts Used';
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-400/20 border border-rose-300/40 text-rose-200 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-xs font-extrabold uppercase tracking-widest mb-3';
         resultTitle.textContent = 'GAME OVER';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-rose-300 drop-shadow';
+        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-white drop-shadow';
         resultSubtitle.textContent = 'Thanks for playing Frost Tap Challenge!';
 
         tryAgainBtn.classList.add('hidden');
@@ -1100,7 +1408,7 @@
       if (!isNaN(t) && t >= 10) config.targetScore = t;
       if (!isNaN(i) && i >= 1) config.icePoints = i;
       if (!isNaN(b) && b >= 2) config.bonusPoints = b;
-      if (!isNaN(d) && d >= 5) config.duration = d;
+      if (!isNaN(d) && d >= 5) config.duration = Math.min(30, d);
       if (vis === 'surprise' || vis === 'visible') config.bonusVisibility = vis;
 
       supervisorModal.classList.add('hidden');
@@ -1198,13 +1506,26 @@
         ctx.closePath();
         ctx.fill();
 
+        // Fire aura behind a visible red bonus gem (the artwork has its flames baked in)
+        if (showRedWhileFalling && !artImages) {
+          drawFlameAura(s.scale, state.elapsedTime, s.phase);
+        }
+
         // Rotate and draw cached shard sprite
         const pulse = showRedWhileFalling ? 1 + Math.sin(state.elapsedTime * 9 + s.phase) * 0.05 : 1;
         ctx.rotate(s.rotation);
         ctx.scale(s.scale * pulse, s.scale * pulse);
 
+        if (!showRedWhileFalling && !artImages) {
+          // Pulsing cyan glow behind the ice gem
+          const glow = spriteCache.iceGlows[s.variantIndex];
+          ctx.globalAlpha = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(state.elapsedTime * 3.2 + s.phase));
+          ctx.drawImage(glow, -glow.width / 2, -glow.height / 2);
+          ctx.globalAlpha = 1;
+        }
+
         const sprite = showRedWhileFalling ? spriteCache.bonusShard : spriteCache.iceVariants[s.variantIndex];
-        ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+        drawSprite(ctx, sprite);
         ctx.restore();
       }
 
@@ -1217,7 +1538,7 @@
           continue;
         }
 
-        if (p.isRing) {
+        if (p.type === 'ring') {
           const progress = 1 - p.life;
           const r = p.radius + (p.maxRadius - p.radius) * progress;
           ctx.save();
@@ -1229,23 +1550,44 @@
           ctx.lineWidth = (p.isBonus ? 5.5 : 4) * p.life;
           ctx.stroke();
           ctx.restore();
-        } else {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vy += 420 * dt; // gravity on shattered ice bits
-          p.rotation += p.rotSpeed * dt;
-
+        } else if (p.type === 'flash') {
+          const r = p.radius * (1.2 - p.life * 0.4);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, `rgba(255, 255, 255, ${0.85 * p.life})`);
+          g.addColorStop(0.4, p.isBonus ? `rgba(255, 80, 90, ${0.5 * p.life})` : `rgba(125, 211, 252, ${0.5 * p.life})`);
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (p.type === 'burst') {
+          // broken-crystal frame: quick pop outward, then fade
+          const t = 1 - p.life;
+          const k = p.scale * (1 + t * 0.4);
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.isBonus ? BRAND_COLORS.marlboroRed : '#e0f2fe';
-          ctx.beginPath();
-          ctx.moveTo(0, -p.size);
-          ctx.lineTo(p.size * 0.85, p.size * 0.6);
-          ctx.lineTo(-p.size * 0.75, p.size * 0.4);
-          ctx.closePath();
-          ctx.fill();
+          ctx.scale(k, k);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.8));
+          drawSprite(ctx, p.sprite);
+          ctx.restore();
+        } else {
+          // 'half' and 'chip' sprites tumble under gravity
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 520 * dt;
+          p.rotation += p.rotSpeed * dt;
+
+          const k = p.type === 'half' ? p.scale : p.size;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.scale(k, k);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6));
+          drawSprite(ctx, p.sprite);
           ctx.restore();
         }
       }
@@ -1269,9 +1611,9 @@
         ctx.save();
         ctx.globalAlpha = Math.min(1, em.life * 1.5);
         ctx.translate(em.x, em.y);
-        ctx.scale(springScale, springScale);
+        ctx.scale(springScale * 0.8, springScale * 0.8);
         if (spriteCache.emblemM) {
-          ctx.drawImage(spriteCache.emblemM, -spriteCache.emblemM.width / 2, -spriteCache.emblemM.height / 2);
+          drawSprite(ctx, spriteCache.emblemM);
         }
         ctx.restore();
       }
@@ -1296,10 +1638,10 @@
         ctx.textBaseline = 'middle';
 
         ctx.lineWidth = 6;
-        ctx.strokeStyle = ft.isBonus ? BRAND_COLORS.white : 'rgba(12, 74, 110, 0.92)';
+        ctx.strokeStyle = BRAND_COLORS.white;
         ctx.strokeText(ft.text, 0, 0);
 
-        ctx.fillStyle = ft.isBonus ? BRAND_COLORS.marlboroRed : BRAND_COLORS.white;
+        ctx.fillStyle = BRAND_COLORS.marlboroRed;
         ctx.fillText(ft.text, 0, 0);
         ctx.restore();
       }
@@ -1311,9 +1653,25 @@
     // =========================================================================
     // 10. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
-    window.onload = function () {
+    window.onload = async function () {
       resizeCanvas();
+      // Wait (briefly) for the brand font so the "M" sprites are built with it
+      try {
+        await Promise.race([
+          Promise.all([
+            document.fonts.load('64px "Hackney Vector"'),
+            document.fonts.load('900 34px Inter')
+          ]),
+          new Promise((r) => setTimeout(r, 1500))
+        ]);
+        hackneyAvailable = document.fonts.check('64px "Hackney Vector"') &&
+          [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Hackney Vector' && f.status === 'loaded');
+      } catch (e) {
+        hackneyAvailable = false;
+      }
+      await loadArtSprites();
       buildShardSprites();
+      applyArtSprites();
       initAmbientSnow();
       syncConfigLabels();
       updateHudUI();
