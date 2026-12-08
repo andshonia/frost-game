@@ -80,14 +80,173 @@
     }
 
     /* Tactile game button styles */
+    /* Title / attract screen (client artwork from Frost_Tap_Developer_Assets_4K) */
+    .title-screen {
+      z-index: 25;
+      overflow: hidden;
+      background-color: #071a3d;
+      background-image: url('assets/title/background_1920.jpg');
+      background-image: image-set(url('assets/title/background_1920.jpg') 1x, url('assets/title/background_4k.jpg') 2x);
+      background-size: cover;
+      background-position: center bottom;
+    }
+    /* ---- Title logo, built in CSS so it stays razor-sharp at any resolution ---- */
+    .title-logo {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      transform: translate(-50%, -50%) rotate(-3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: min(8.2vw, 14.6vh);   /* everything below scales from this */
+      line-height: 1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .title-frost {
+      font-weight: 900;
+      font-size: 1em;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      transform: skewX(-12deg);
+      /* icy silver fill */
+      background: linear-gradient(180deg,
+        #ffffff 0%, #f4f9ff 30%, #c9dcf0 48%, #9fbad8 52%, #eef5ff 70%, #d3e3f5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.012em rgba(255, 255, 255, 0.85);
+      filter:
+        drop-shadow(0 0.035em 0 #4f78a8)
+        drop-shadow(0 0.08em 0.12em rgba(0, 8, 30, 0.65))
+        drop-shadow(0 0 0.25em rgba(90, 170, 255, 0.35));
+    }
+    .title-banner {
+      position: relative;
+      margin-top: -0.04em;
+      padding: 0.1em 0.55em 0.12em;
+      transform: skewX(-14deg);
+      background: linear-gradient(180deg, #ff3b4b 0%, #e3142f 45%, #b10c24 75%, #860818 100%);
+      border-top: 0.02em solid rgba(255, 190, 195, 0.9);
+      border-bottom: 0.02em solid rgba(120, 0, 15, 0.9);
+      box-shadow:
+        0 0 0.3em rgba(255, 30, 50, 0.6),
+        0 0.08em 0.2em rgba(0, 0, 0, 0.5),
+        inset 0 0.05em 0.04em rgba(255, 255, 255, 0.35);
+    }
+    .title-challenge {
+      display: block;
+      font-weight: 900;
+      font-size: 0.62em;
+      letter-spacing: 0.005em;
+      text-transform: uppercase;
+      transform: skewX(4deg); /* banner already leans; keep text italic, not over-slanted */
+      background: linear-gradient(180deg, #ffffff 0%, #f1f6ff 45%, #c7d6ea 55%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0.04em 0 rgba(90, 0, 10, 0.75));
+    }
+
+    /* ---- START button, CSS parallelogram with red glow ---- */
+    .title-start {
+      position: absolute;
+      left: 50%;
+      top: 71%;
+      width: min(40vw, 71vh);
+      height: min(10.5vw, 18.6vh);
+      transform: translate(-50%, -50%);
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      animation: titleStartPulse 2.2s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .title-start-face {
+      position: absolute;
+      inset: 0;
+      transform: skewX(-20deg);
+      border-radius: 0.35vmin;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 42%, rgba(0, 0, 0, 0) 50%),
+        linear-gradient(180deg, #ff2f40 0%, #dc1229 50%, #a90b20 100%);
+      border: max(2px, 0.4vmin) solid #ffe3e6;
+      box-shadow:
+        0 0 0.6vmin #fff,
+        0 0 1.6vmin rgba(255, 70, 85, 1),
+        0 0 5vmin rgba(255, 20, 40, 0.7),
+        inset 0 0 1.6vmin rgba(255, 120, 130, 0.55);
+    }
+    .title-start-label {
+      position: relative;
+      display: block;
+      font-weight: 900;
+      font-size: min(5.8vw, 10.3vh);
+      letter-spacing: 0.01em;
+      color: #fff;
+      text-transform: uppercase;
+      transform: skewX(-12deg);
+      text-shadow: 0 0.04em 0 rgba(110, 0, 15, 0.8), 0 0.08em 0.2em rgba(0, 0, 0, 0.35);
+    }
+    .title-start:active { animation: none; transform: translate(-50%, -50%) scale(0.95); }
+    @keyframes titleStartPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.04); }
+    }
+
+    .title-shard {
+      position: absolute;
+      pointer-events: none;
+      animation: shardFloat 5s ease-in-out infinite;
+      will-change: transform;
+    }
+    .shard-blue-l  { left: 3%;   top: 46%; width: min(15vw, 27vh); --r: -8deg; }
+    .shard-blue-tr { right: 3%;  top: -4%; width: min(11vw, 20vh); --r: 18deg; animation-delay: -1.5s; animation-duration: 6s; }
+    .shard-red     { right: 7%;  top: 41%; width: min(12vw, 22vh); --r: 6deg; animation-delay: -3s; animation-duration: 4.4s; }
+    .shard-blur    { right: -4%; bottom: -14%; width: min(20vw, 36vh); --r: -14deg; opacity: 0.85; animation-duration: 7s; }
+    .shard-red     { filter: drop-shadow(0 0 18px rgba(255, 30, 50, 0.55)); }
+    @keyframes shardFloat {
+      0%, 100% { transform: translateY(0) rotate(var(--r)); }
+      50% { transform: translateY(-14px) rotate(calc(var(--r) + 4deg)); }
+    }
+
+    /* Portrait tablets: stack bigger, keep crystals at the edges */
+    @media (orientation: portrait) {
+      .title-logo { font-size: 12.5vw; top: 34%; }
+      .title-start { width: 72vw; height: 19vw; top: 58%; }
+      .title-start-label { font-size: 9.6vw; }
+      .shard-blue-l { width: 26vw; top: 70%; left: 4%; }
+      .shard-blue-tr { width: 20vw; top: 4%; }
+      .shard-red { width: 22vw; top: 72%; right: 8%; }
+      .shard-blur { width: 34vw; bottom: -8%; }
+    }
+
+    /* Start screen (matches the client mockup): blurred, indigo-tinted backdrop */
+    .start-backdrop {
+      background: rgba(100, 50, 120, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .start-card {
+      background: rgba(24, 24, 72, 0.74);
+      border: 1px solid rgba(186, 200, 253, 0.28);
+      box-shadow: 0 24px 60px rgba(10, 8, 40, 0.55);
+    }
+    .start-tile {
+      background: rgba(18, 20, 56, 0.6);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+    }
+
     .btn-primary {
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      box-shadow: 0 6px 0 #0369a1, 0 12px 24px rgba(2, 132, 199, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
+      background: linear-gradient(180deg, #5ab2ff 0%, #3b80da 100%);
+      box-shadow: 0 6px 0 #2a5fae, 0 12px 24px rgba(59, 128, 218, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
     .btn-primary:active {
       transform: translateY(4px);
-      box-shadow: 0 2px 0 #0369a1, 0 6px 12px rgba(2, 132, 199, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 0 #2a5fae, 0 6px 12px rgba(59, 128, 218, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
     }
 
     .btn-bonus {
@@ -162,45 +321,61 @@
     </div>
   </div>
 
-  <!-- Screen 1: Start Screen -->
-  <div id="startScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-950/35 backdrop-blur-[3px]">
-    <div class="btn-glass w-full max-w-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-sky-200/30">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200 text-xs font-bold uppercase tracking-widest mb-4">
+  <!-- Screen 0: Title / attract screen (shown first and between players) -->
+  <div id="titleScreen" class="title-screen absolute inset-0">
+    <img class="title-shard shard-blue-tr" src="assets/title/blue_ice_shard.png" alt="">
+    <img class="title-shard shard-blue-l" src="assets/title/blue_ice_shard.png" alt="">
+    <img class="title-shard shard-red" src="assets/title/red_m_bonus_shard.png" alt="">
+    <img class="title-shard shard-blur" src="assets/title/blue_ice_shard_blur.png" alt="">
+    <h1 class="title-logo" aria-label="Frost Tap Challenge">
+      <span class="title-frost">Frost Tap</span>
+      <span class="title-banner"><span class="title-challenge">Challenge</span></span>
+    </h1>
+    <button id="titleStartBtn" class="title-start" aria-label="Start">
+      <span class="title-start-face"></span>
+      <span class="title-start-label">Start</span>
+    </button>
+  </div>
+
+  <!-- Screen 1: Start Screen (rules card) -->
+  <div id="startScreen" class="hidden start-backdrop absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8">
+    <div class="start-card w-full max-w-[560px] rounded-[28px] px-6 py-8 sm:px-10 sm:py-10 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/15 border border-sky-300/40 text-sky-200 text-xs sm:text-sm font-extrabold uppercase tracking-[0.12em] mb-5">
         <span>30-Second Interactive Challenge</span>
       </div>
 
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight uppercase leading-none text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-sky-300 drop-shadow">
+      <h1 class="text-5xl sm:text-[64px] font-black tracking-tight uppercase leading-[0.95] text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-50 to-sky-300 drop-shadow">
         Frost Tap<br/>Challenge
       </h1>
 
-      <p class="mt-4 text-sm sm:text-base text-sky-100/90 font-medium">
-        Tap the falling ice shards as fast as you can to collect points before time runs out!
+      <p class="mt-5 text-base sm:text-lg leading-snug text-sky-100/90 font-semibold">
+        Tap the falling ice shards as fast as you can to<br class="hidden sm:inline"/> collect points before time runs out!
       </p>
 
       <!-- Rules & Point Legend Cards -->
-      <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
-        <div class="rounded-2xl bg-slate-900/55 border border-sky-300/20 p-3">
-          <div class="text-xs font-bold uppercase text-sky-300/80">Target</div>
-          <div id="startTargetVal" class="text-xl sm:text-2xl font-black text-white mt-0.5">100</div>
-          <div class="text-[10px] text-sky-200/70 font-semibold">Points</div>
+      <div class="mt-7 grid grid-cols-3 gap-3 sm:gap-4 text-center">
+        <div class="start-tile rounded-2xl p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-extrabold uppercase text-sky-300/90">Target</div>
+          <div id="startTargetVal" class="text-2xl sm:text-3xl font-black text-white mt-1">100</div>
+          <div class="text-[11px] sm:text-xs text-sky-200/70 font-semibold">Points</div>
         </div>
-        <div class="rounded-2xl bg-slate-900/55 border border-sky-300/20 p-3">
-          <div class="text-xs font-bold uppercase text-cyan-300">Ice Shard</div>
-          <div class="text-xl sm:text-2xl font-black text-cyan-200 mt-0.5">+<span id="startIceVal">5</span></div>
-          <div class="text-[10px] text-sky-200/70 font-semibold">Standard</div>
+        <div class="start-tile rounded-2xl p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-extrabold uppercase text-cyan-300">Ice Shard</div>
+          <div class="text-2xl sm:text-3xl font-black text-cyan-200 mt-1">+<span id="startIceVal">5</span></div>
+          <div class="text-[11px] sm:text-xs text-sky-200/70 font-semibold">Standard</div>
         </div>
-        <div class="rounded-2xl bg-[#C8102E]/25 border border-[#C8102E]/60 p-3">
-          <div class="text-xs font-bold uppercase text-white"><span class="font-hackney">M</span> Bonus</div>
-          <div class="text-xl sm:text-2xl font-black text-white mt-0.5">+<span id="startBonusVal">10</span></div>
-          <div id="startBonusModeTag" class="text-[10px] text-white/80 font-semibold">Surprise Inside</div>
+        <div class="rounded-2xl bg-[#C8102E]/25 border border-[#C8102E]/60 p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-extrabold uppercase text-white"><span class="font-hackney">M</span> Bonus</div>
+          <div class="text-2xl sm:text-3xl font-black text-white mt-1">+<span id="startBonusVal">10</span></div>
+          <div id="startBonusModeTag" class="text-[11px] sm:text-xs text-white/80 font-semibold">Surprise Inside</div>
         </div>
       </div>
 
-      <div class="mt-4 text-xs font-semibold text-sky-200/80">
+      <div class="mt-5 text-sm font-semibold text-sky-200/80">
         Attempts Remaining: <span id="startAttemptsBadge" class="text-white font-extrabold">2 of 2</span>
       </div>
 
-      <button id="startBtn" class="btn-primary animate-pulse-slow w-full mt-6 py-4 px-6 rounded-2xl text-xl sm:text-2xl font-black uppercase tracking-wider text-white cursor-pointer">
+      <button id="startBtn" class="btn-primary animate-pulse-slow w-full mt-7 py-4 sm:py-5 px-6 rounded-2xl text-2xl sm:text-3xl font-black uppercase tracking-wider text-white cursor-pointer">
         START
       </button>
     </div>
@@ -374,6 +549,8 @@
     const hudBonusPts = document.getElementById('hudBonusPts');
     const timerBox = document.getElementById('timerBox');
 
+    const titleScreen = document.getElementById('titleScreen');
+    const titleStartBtn = document.getElementById('titleStartBtn');
     const startScreen = document.getElementById('startScreen');
     const startTargetVal = document.getElementById('startTargetVal');
     const startIceVal = document.getElementById('startIceVal');
@@ -1360,10 +1537,19 @@
       syncConfigLabels();
       resultScreen.classList.add('hidden');
       hudOverlay.classList.add('hidden');
-      startScreen.classList.remove('hidden');
+      startScreen.classList.add('hidden');
+      // Next player starts from the title screen
+      titleScreen.classList.remove('hidden');
     }
 
     // Button listeners
+    // Title screen -> rules card
+    titleStartBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      titleScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+
     startBtn.addEventListener('click', () => {
       startRound();
     });
@@ -1458,14 +1644,8 @@
           const urgency = state.timeLeft < 12 ? 0.78 : 1.0;
           state.nextSpawnInterval = (0.28 + Math.random() * 0.36) * urgency;
         }
-      } else if (state.screen === 'START') {
-        // Gentle background demo shards falling behind Start Card
-        state.spawnTimer += dt;
-        if (state.spawnTimer >= 0.75 && shards.length < 7) {
-          state.spawnTimer = 0;
-          spawnShard();
-        }
       }
+      // Start screen stays calm (no shards behind the card), per the client mockup
 
       // Update and render falling shards
       for (let i = shards.length - 1; i >= 0; i--) {
