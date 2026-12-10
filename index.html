@@ -223,20 +223,167 @@
       .shard-blur { width: 34vw; bottom: -8%; }
     }
 
-    /* Start screen (matches the client mockup): blurred, indigo-tinted backdrop */
-    .start-backdrop {
-      background: rgba(100, 50, 120, 0.42);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    /* ---- Result screen ---- */
+    .result-screen { z-index: 20; display: flex; align-items: center; justify-content: center; }
+    .result-screen.hidden { display: none; }
+    .result-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: min(1.75vw, 3.1vh);   /* 1em = layout unit; everything scales from it */
+      width: 30em;
+      max-width: 92vw;
     }
-    .start-card {
-      background: rgba(24, 24, 72, 0.74);
-      border: 1px solid rgba(186, 200, 253, 0.28);
-      box-shadow: 0 24px 60px rgba(10, 8, 40, 0.55);
+    .res-shard-tl { left: -3%; top: -6%; width: min(16vw, 28vh); --r: 35deg; }
+    .res-shard-bl { left: 2%; bottom: -10%; width: min(18vw, 32vh); --r: -20deg; animation-delay: -2s; }
+    .res-shard-br { right: 4%; bottom: 4%; width: min(12vw, 21vh); --r: 10deg; animation-delay: -3.5s;
+                    filter: drop-shadow(0 0 18px rgba(255, 30, 50, 0.55)); }
+
+    /* Banner: red parallelogram with icy lettering */
+    .result-banner {
+      position: relative;
+      padding: 0.4em 2.4em 0.5em;
+      transform: skewX(-18deg);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 50%),
+        linear-gradient(115deg, #ff3445 0%, #d51028 45%, #8f0a1c 100%);
+      border: 0.12em solid #ffd6da;
+      box-shadow:
+        0 0 0.4em #fff,
+        0 0 1em rgba(255, 60, 75, 0.95),
+        0 0 2.6em rgba(255, 20, 40, 0.55),
+        inset 0 0 1em rgba(255, 120, 130, 0.45);
     }
-    .start-tile {
-      background: rgba(18, 20, 56, 0.6);
-      border: 1px solid rgba(147, 197, 253, 0.22);
+    .result-banner.is-ice {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 50%),
+        linear-gradient(115deg, #3d8bff 0%, #1f5fd1 45%, #0f347f 100%);
+      border-color: #d6ecff;
+      box-shadow:
+        0 0 0.4em #fff,
+        0 0 1em rgba(90, 170, 255, 0.95),
+        0 0 2.6em rgba(40, 120, 255, 0.55),
+        inset 0 0 1em rgba(140, 200, 255, 0.45);
+    }
+    .result-title {
+      margin: 0;
+      font-weight: 900;
+      font-size: 3.6em;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: skewX(6deg);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 32%, #c4d8ee 50%, #a8c2de 54%, #eef5ff 72%, #d6e5f6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.012em rgba(255, 255, 255, 0.9);
+      filter: drop-shadow(0 0.035em 0 rgba(60, 0, 10, 0.7)) drop-shadow(0 0.06em 0.12em rgba(0, 0, 0, 0.45));
+    }
+    .result-subtitle {
+      margin: 1.1em 0 0;
+      font-size: 0.95em;
+      font-weight: 700;
+      color: rgba(224, 242, 254, 0.92);
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    }
+    .result-subtitle:empty { display: none; }
+
+    /* Chamfered (cut-corner) panels with a glowing outline.
+       Glow lives on the wrapper (filter), the cut shape on the inner element (clip-path). */
+    .chamfer-glow { --cut: 1.1em; --edge: 0.12em; position: relative; width: 100%; }
+    .chamfer-glow--blue {
+      filter: drop-shadow(0 0 0.25em rgba(150, 210, 255, 0.95)) drop-shadow(0 0 0.9em rgba(60, 140, 255, 0.6));
+    }
+    .chamfer-glow::before {           /* bright outline = slightly larger cut shape behind */
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e6f4ff, #7cc4ff 50%, #e6f4ff);
+      clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                         calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+    }
+    .chamfer {
+      position: relative;
+      display: block;
+      margin: var(--edge);
+      clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                         calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+    }
+
+    .score-panel {
+      margin-top: 1.6em;
+      padding: 1.3em 1.5em 1.5em;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 30% 55% at 0% 100%, rgba(225, 20, 45, 0.6), transparent 70%),
+        radial-gradient(ellipse 30% 55% at 100% 100%, rgba(225, 20, 45, 0.5), transparent 70%),
+        linear-gradient(135deg, rgba(120, 170, 230, 0.25) 0%, transparent 22%),
+        linear-gradient(315deg, rgba(120, 170, 230, 0.18) 0%, transparent 22%),
+        linear-gradient(180deg, #13295a 0%, #0b1a3f 100%);
+    }
+    .chamfer-glow > .score-panel { margin-top: var(--edge); }
+    .result-stack > .chamfer-glow:not(.ice-btn) { margin-top: 1.6em; }
+    .score-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1em;
+      font-size: 1.15em;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f1f6ff;
+    }
+    .score-label i {
+      width: 4.5em;
+      height: 0.12em;
+      background: linear-gradient(90deg, transparent, #ff3448, transparent);
+      box-shadow: 0 0 0.4em rgba(255, 40, 60, 0.9);
+    }
+    .score-row { display: flex; align-items: baseline; justify-content: center; gap: 0.35em; margin-top: 0.2em; }
+    .score-value {
+      font-size: 5.6em;
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.45);
+    }
+    .score-target { font-size: 1.9em; font-weight: 800; color: #8fd0ff; transform: skewX(-8deg); }
+
+    .ice-btn {
+      margin-top: 1.7em;
+      width: 86%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    .ice-btn:active { animation: none; transform: scale(0.96); }
+    .ice-btn.hidden { display: none; }
+    .ice-btn-label { display: inline-block; font-size: 1.55em; transform: skewX(-10deg); }
+    .ice-btn-face {
+      padding: 1.3em 1.5em;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #fff;
+      font-style: normal;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 52%),
+        linear-gradient(115deg, #2f7cf0 0%, #1d58c8 55%, #143f98 100%);
+      text-shadow: 0 0.05em 0.15em rgba(0, 20, 70, 0.6);
+    }
+
+    @media (orientation: portrait) {
+      .result-stack { font-size: 2.9vw; }
+      .res-shard-tl { width: 28vw; }
+      .res-shard-bl { width: 32vw; }
+      .res-shard-br { width: 22vw; bottom: 3%; }
     }
 
     .btn-primary {
@@ -247,16 +394,6 @@
     .btn-primary:active {
       transform: translateY(4px);
       box-shadow: 0 2px 0 #2a5fae, 0 6px 12px rgba(59, 128, 218, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.55);
-    }
-
-    .btn-bonus {
-      background: linear-gradient(180deg, #e01537 0%, #C8102E 100%);
-      box-shadow: 0 6px 0 #7a081b, 0 12px 24px rgba(200, 16, 46, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.45);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .btn-bonus:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #7a081b, 0 6px 12px rgba(200, 16, 46, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.45);
     }
 
     .btn-glass {
@@ -337,88 +474,35 @@
     </button>
   </div>
 
-  <!-- Screen 1: Start Screen (rules card) -->
-  <div id="startScreen" class="hidden start-backdrop absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8">
-    <div class="start-card w-full max-w-[560px] rounded-[28px] px-6 py-8 sm:px-10 sm:py-10 text-center">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/15 border border-sky-300/40 text-sky-200 text-xs sm:text-sm font-extrabold uppercase tracking-[0.12em] mb-5">
-        <span>30-Second Interactive Challenge</span>
+  <!-- Result Screen (Win / Try Again / Game Over), styled after the client mockup -->
+  <div id="resultScreen" class="hidden result-screen title-screen absolute inset-0">
+    <img class="title-shard res-shard-tl" src="assets/title/blue_ice_shard.png" alt="">
+    <img class="title-shard res-shard-bl" src="assets/title/blue_ice_shard_blur.png" alt="">
+    <img class="title-shard res-shard-br" src="assets/title/red_m_bonus_shard.png" alt="">
+
+    <div class="result-stack">
+      <div id="resultBanner" class="result-banner">
+        <h2 id="resultTitle" class="result-title">YOU WIN!</h2>
       </div>
 
-      <h1 class="text-5xl sm:text-[64px] font-black tracking-tight uppercase leading-[0.95] text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-50 to-sky-300 drop-shadow">
-        Frost Tap<br/>Challenge
-      </h1>
+      <p id="resultSubtitle" class="result-subtitle"></p>
 
-      <p class="mt-5 text-base sm:text-lg leading-snug text-sky-100/90 font-semibold">
-        Tap the falling ice shards as fast as you can to<br class="hidden sm:inline"/> collect points before time runs out!
-      </p>
-
-      <!-- Rules & Point Legend Cards -->
-      <div class="mt-7 grid grid-cols-3 gap-3 sm:gap-4 text-center">
-        <div class="start-tile rounded-2xl p-3 sm:p-4">
-          <div class="text-xs sm:text-sm font-extrabold uppercase text-sky-300/90">Target</div>
-          <div id="startTargetVal" class="text-2xl sm:text-3xl font-black text-white mt-1">100</div>
-          <div class="text-[11px] sm:text-xs text-sky-200/70 font-semibold">Points</div>
-        </div>
-        <div class="start-tile rounded-2xl p-3 sm:p-4">
-          <div class="text-xs sm:text-sm font-extrabold uppercase text-cyan-300">Ice Shard</div>
-          <div class="text-2xl sm:text-3xl font-black text-cyan-200 mt-1">+<span id="startIceVal">5</span></div>
-          <div class="text-[11px] sm:text-xs text-sky-200/70 font-semibold">Standard</div>
-        </div>
-        <div class="rounded-2xl bg-[#C8102E]/25 border border-[#C8102E]/60 p-3 sm:p-4">
-          <div class="text-xs sm:text-sm font-extrabold uppercase text-white"><span class="font-hackney">M</span> Bonus</div>
-          <div class="text-2xl sm:text-3xl font-black text-white mt-1">+<span id="startBonusVal">10</span></div>
-          <div id="startBonusModeTag" class="text-[11px] sm:text-xs text-white/80 font-semibold">Surprise Inside</div>
+      <div class="chamfer-glow chamfer-glow--blue">
+        <div class="chamfer score-panel">
+          <div class="score-label"><i></i><span>Final Score</span><i></i></div>
+          <div class="score-row">
+            <span id="resultScore" class="score-value">0</span>
+            <span class="score-target">/ <span id="resultTarget">100</span></span>
+          </div>
         </div>
       </div>
 
-      <div class="mt-5 text-sm font-semibold text-sky-200/80">
-        Attempts Remaining: <span id="startAttemptsBadge" class="text-white font-extrabold">2 of 2</span>
-      </div>
-
-      <button id="startBtn" class="btn-primary animate-pulse-slow w-full mt-7 py-4 sm:py-5 px-6 rounded-2xl text-2xl sm:text-3xl font-black uppercase tracking-wider text-white cursor-pointer">
-        START
+      <button id="tryAgainBtn" class="ice-btn chamfer-glow chamfer-glow--blue">
+        <span class="chamfer ice-btn-face"><span class="ice-btn-label">TRY AGAIN (1 LEFT)</span></span>
       </button>
-    </div>
-  </div>
-
-  <!-- Screen 3: Result Screen (Win / Try Again / Final) -->
-  <div id="resultScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-950/55 backdrop-blur-md">
-    <div class="btn-glass w-full max-w-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-sky-200/30">
-      <div id="resultBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C8102E]/30 border border-[#C8102E]/70 text-white text-xs font-extrabold uppercase tracking-widest mb-3">
-        Round Complete
-      </div>
-
-      <h2 id="resultTitle" class="text-4xl sm:text-5xl font-black uppercase tracking-tight text-white">
-        YOU WIN!
-      </h2>
-
-      <p id="resultSubtitle" class="mt-2 text-sm sm:text-base text-sky-100/90 font-medium">
-        Congratulations! You reached the target score and won a gift.
-      </p>
-
-      <!-- Score Summary Box -->
-      <div class="mt-6 rounded-2xl bg-slate-900/65 border border-sky-300/25 p-5">
-        <div class="text-xs font-bold uppercase tracking-widest text-sky-300/80">Final Score</div>
-        <div class="mt-1 flex items-baseline justify-center gap-2">
-          <span id="resultScore" class="text-5xl sm:text-6xl font-black text-white">115</span>
-          <span class="text-lg sm:text-xl font-extrabold text-sky-300/80">/ <span id="resultTarget">100</span></span>
-        </div>
-        <div class="mt-3 pt-3 border-t border-sky-200/15 flex justify-around text-xs font-semibold text-sky-200/85">
-          <div>Ice Tapped: <span id="statIceCount" class="font-extrabold text-white">0</span></div>
-          <div>M Bonus Tapped: <span id="statBonusCount" class="font-extrabold text-[#ff4d63]">0</span></div>
-        </div>
-      </div>
-
-      <!-- Primary Action Button (Try Again on Attempt 1 Loss, or Supervisor Next Player on Completion) -->
-      <div class="mt-6 flex flex-col gap-3">
-        <button id="tryAgainBtn" class="btn-bonus w-full py-4 px-6 rounded-2xl text-xl font-black uppercase tracking-wider text-white cursor-pointer">
-          TRY AGAIN (1 LEFT)
-        </button>
-
-        <button id="nextPlayerBtn" class="hidden btn-primary w-full py-4 px-6 rounded-2xl text-lg sm:text-xl font-black uppercase tracking-wider text-white cursor-pointer">
-          NEW PLAYER / RESET
-        </button>
-      </div>
+      <button id="nextPlayerBtn" class="hidden ice-btn chamfer-glow chamfer-glow--blue">
+        <span class="chamfer ice-btn-face"><span class="ice-btn-label">NEW PLAYER / RESET</span></span>
+      </button>
     </div>
   </div>
 
@@ -551,21 +635,13 @@
 
     const titleScreen = document.getElementById('titleScreen');
     const titleStartBtn = document.getElementById('titleStartBtn');
-    const startScreen = document.getElementById('startScreen');
-    const startTargetVal = document.getElementById('startTargetVal');
-    const startIceVal = document.getElementById('startIceVal');
-    const startBonusVal = document.getElementById('startBonusVal');
-    const startAttemptsBadge = document.getElementById('startAttemptsBadge');
-    const startBtn = document.getElementById('startBtn');
 
     const resultScreen = document.getElementById('resultScreen');
-    const resultBadge = document.getElementById('resultBadge');
+    const resultBanner = document.getElementById('resultBanner');
     const resultTitle = document.getElementById('resultTitle');
     const resultSubtitle = document.getElementById('resultSubtitle');
     const resultScore = document.getElementById('resultScore');
     const resultTarget = document.getElementById('resultTarget');
-    const statIceCount = document.getElementById('statIceCount');
-    const statBonusCount = document.getElementById('statBonusCount');
     const tryAgainBtn = document.getElementById('tryAgainBtn');
     const nextPlayerBtn = document.getElementById('nextPlayerBtn');
 
@@ -1416,19 +1492,8 @@
     // 8. GAME LIFECYCLE & UI UPDATES
     // =========================================================================
     function syncConfigLabels() {
-      startTargetVal.textContent = config.targetScore;
-      startIceVal.textContent = config.icePoints;
-      startBonusVal.textContent = config.bonusPoints;
       hudTarget.textContent = config.targetScore;
       hudBonusPts.textContent = config.bonusPoints;
-
-      const modeTag = document.getElementById('startBonusModeTag');
-      if (modeTag) {
-        modeTag.textContent = config.bonusVisibility === 'surprise' ? 'Surprise Inside' : 'Red Bonus';
-      }
-
-      const remaining = config.maxAttempts - state.attempt + 1;
-      startAttemptsBadge.textContent = `${remaining} of ${config.maxAttempts}`;
       hudAttempt.textContent = `${state.attempt} / ${config.maxAttempts}`;
     }
 
@@ -1467,7 +1532,7 @@
       syncConfigLabels();
       updateHudUI();
 
-      startScreen.classList.add('hidden');
+      titleScreen.classList.add('hidden');
       resultScreen.classList.add('hidden');
       hudOverlay.classList.remove('hidden');
 
@@ -1488,37 +1553,30 @@
 
       resultScore.textContent = state.score;
       resultTarget.textContent = config.targetScore;
-      statIceCount.textContent = state.iceTapped;
-      statBonusCount.textContent = state.bonusTapped;
 
       playRoundEndSound(isWin);
 
-      if (isWin) {
-        resultBadge.textContent = 'Target Reached!';
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C8102E]/30 border border-[#C8102E]/70 text-white text-xs font-extrabold uppercase tracking-widest mb-3';
-        resultTitle.textContent = 'YOU WIN!';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-white drop-shadow';
-        resultSubtitle.textContent = 'Awesome reflexes! Show this screen to claim your gift.';
+      const setLabel = (btn, text) => { btn.querySelector('.ice-btn-label').textContent = text; };
 
+      if (isWin) {
+        // Red banner, as in the client mockup
+        resultBanner.classList.remove('is-ice');
+        resultTitle.textContent = 'YOU WIN!';
+        resultSubtitle.textContent = '';
         tryAgainBtn.classList.add('hidden');
         nextPlayerBtn.classList.remove('hidden');
       } else if (attemptsLeft > 0) {
-        resultBadge.textContent = `Attempt ${state.attempt} of ${config.maxAttempts}`;
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-xs font-extrabold uppercase tracking-widest mb-3';
+        // Red is reserved for Marlboro + points, so non-win states use the ice-blue banner
+        resultBanner.classList.add('is-ice');
         resultTitle.textContent = 'TRY AGAIN!';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-sky-100 drop-shadow';
-        resultSubtitle.textContent = `You needed ${config.targetScore - state.score} more points. You have 1 more try!`;
-
-        tryAgainBtn.textContent = `TRY AGAIN (${attemptsLeft} LEFT)`;
+        resultSubtitle.textContent = `You needed ${config.targetScore - state.score} more points. You have ${attemptsLeft} more ${attemptsLeft === 1 ? 'try' : 'tries'}!`;
+        setLabel(tryAgainBtn, `TRY AGAIN (${attemptsLeft} LEFT)`);
         tryAgainBtn.classList.remove('hidden');
         nextPlayerBtn.classList.add('hidden');
       } else {
-        resultBadge.textContent = 'All Attempts Used';
-        resultBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-xs font-extrabold uppercase tracking-widest mb-3';
+        resultBanner.classList.add('is-ice');
         resultTitle.textContent = 'GAME OVER';
-        resultTitle.className = 'text-4xl sm:text-5xl font-black uppercase tracking-tight text-white drop-shadow';
         resultSubtitle.textContent = 'Thanks for playing Frost Tap Challenge!';
-
         tryAgainBtn.classList.add('hidden');
         nextPlayerBtn.classList.remove('hidden');
       }
@@ -1537,20 +1595,13 @@
       syncConfigLabels();
       resultScreen.classList.add('hidden');
       hudOverlay.classList.add('hidden');
-      startScreen.classList.add('hidden');
       // Next player starts from the title screen
       titleScreen.classList.remove('hidden');
     }
 
     // Button listeners
-    // Title screen -> rules card
+    // Title screen START goes straight into the game
     titleStartBtn.addEventListener('click', () => {
-      ensureAudioContext();
-      titleScreen.classList.add('hidden');
-      startScreen.classList.remove('hidden');
-    });
-
-    startBtn.addEventListener('click', () => {
       startRound();
     });
 
@@ -1561,8 +1612,10 @@
       }
     });
 
+    // New player: reset attempts and jump straight into a fresh round
     nextPlayerBtn.addEventListener('click', () => {
       resetForNewPlayer();
+      startRound();
     });
 
     soundToggleBtn.addEventListener('click', () => {
